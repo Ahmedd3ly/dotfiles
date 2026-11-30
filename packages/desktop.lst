@@ -1,0 +1,63 @@
+# ── desktop.lst ───────────────────────────────────────────────────────────────
+# Why: the Hyprland desktop: session, bar, menus, audio, capture, theming, fonts, apps.
+# Not listed (hard dependencies of hyprland): mesa, lua, xorg-xwayland.
+# Format: one package per line, # reason. (AUR) lines say why no official package fits.
+
+uwsm                            # Wayland session manager; starts Hyprland from tty1, no display manager
+hyprland                        # the compositor (Lua config)
+hyprpolkitagent                 # polkit authentication dialogs
+xdg-desktop-portal-hyprland     # screen sharing and screenshots for apps
+xdg-desktop-portal-gtk          # file picker portal
+xdg-user-dirs                   # creates and names ~/Documents, ~/Downloads, ...
+xdg-terminal-exec               # GLib, Thunar and uwsm open terminal apps in kitty through it
+hypridle                        # idle ladder: dim, lock, screens off, suspend
+hyprlock                        # lock screen (also the login screen after tty1 autologin)
+hyprsunset                      # night light
+waybar                          # the bar
+rofi                            # launcher, power menu, clipboard and wallpaper pickers
+mako                            # notifications
+libnotify                       # notify-send, called by 11 scripts in ~/.local/bin
+awww                            # wallpaper daemon with transitions
+python-pillow                   # wall-cache crops wallpaper thumbnails (no ImageMagick)
+matugen                         # wallpaper -> accent colours, written through templates
+pipewire                        # audio server; we ship pipewire.conf.d/60-rnnoise.conf
+pipewire-alsa                   # ALSA apps go through PipeWire
+pipewire-pulse                  # PulseAudio apps go through PipeWire (pactl in record)
+wireplumber                     # session manager; wpctl is used by osd and the volume binds
+pavucontrol                     # GUI mixer
+noise-suppression-for-voice     # RNNoise plugin for the mic filter (60-rnnoise.conf)
+playerctl                       # media keys and bar-media
+cava                            # terminal audio visualiser, coloured by matugen
+bluez                           # Bluetooth stack (bluetooth.service)
+bluetui                         # Bluetooth TUI; talks to bluez directly
+wl-clipboard                    # wl-copy/wl-paste for shot, emoji-pick and cliphist
+cliphist                        # clipboard history
+wl-clip-persist                 # keeps the clipboard after the source app closes
+grim                            # screenshots (shot)
+slurp                           # region selection for shot
+satty                           # screenshot annotation
+wf-recorder                     # screen recording (record), VA-API h264
+hyprpicker                      # colour picker
+adw-gtk-theme                   # GTK3/4 base theme that matugen recolours
+bibata-cursor-theme-bin         # (AUR) Bibata cursors are in no official repo; -bin skips the build
+tela-circle-icon-theme-dracula  # icon theme for rofi and GTK
+qt6-wayland                     # Qt apps (screen-share picker) run natively on Wayland
+ttf-jetbrains-mono-nerd         # bar and UI font with Nerd icons
+ttf-cascadia-code-nerd          # kitty font (CaskaydiaCove)
+noto-fonts                      # default sans/serif, includes Arabic
+noto-fonts-emoji                # colour emoji
+wqy-microhei                    # 5 MB CJK fallback instead of 300 MB noto-fonts-cjk
+kitty                           # terminal
+firefox                         # browser
+thunar                          # file manager
+thunar-archive-plugin           # Extract here / Create archive in Thunar
+thunar-volman                   # automount removable drives in Thunar
+gvfs                            # trash and mounts for Thunar
+tumbler                         # thumbnails in Thunar
+ffmpegthumbnailer               # video thumbnails for tumbler
+file-roller                     # archive engine behind thunar-archive-plugin
+mpv                             # video player
+iptvnator-bin                   # (AUR) IPTV client (Xtream/M3U, EPG); in no official repo, -bin is upstream's build
+spotify-launcher                # official Spotify client, per-user install Spicetify can patch
+spicetify-cli                   # (AUR) Spotify theming; no official package can theme Spotify
+vesktop-bin                     # (AUR) Discord with Vencord and Wayland screen share; official discord has no Vencord

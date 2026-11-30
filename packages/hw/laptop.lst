@@ -1,0 +1,11 @@
+# ── hw/laptop.lst ─────────────────────────────────────────────────────────────
+# Why: laptops (chezmoi data laptop).
+# Format: one package per line, # reason. (AUR) lines say why no official package fits.
+
+tlp                         # power tuning (tlp.service; the Z16 drop-in is in system/hosts/z16)
+tlp-pd                      # TLP profiles over the power-profiles-daemon API (bar's profile switcher)
+brightnessctl               # backlight keys and hypridle's dim step
+sof-firmware                # Intel audio DSP firmware: no speakers or mic on most recent laptops without it
+
+# After install: sudo systemctl enable --now tlp.service tlp-pd.service
+# (the systemd-rfkill masks TLP asks for are in system/hosts/z16/units).

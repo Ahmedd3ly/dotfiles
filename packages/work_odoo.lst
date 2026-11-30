@@ -1,0 +1,7 @@
+# ── work_odoo.lst ─────────────────────────────────────────────────────────────
+# Why: Odoo development (chezmoi data work_odoo).
+# Format: one package per line, # reason. (AUR) lines say why no official package fits.
+
+postgresql                  # Odoo's database (held in pacman.conf IgnorePkg: pg_upgrade by hand)
+openldap                    # headers and libs for Odoo's python-ldap
+wkhtmltopdf-bin             # (AUR) PDF reports need the patched-Qt build; no official package exists

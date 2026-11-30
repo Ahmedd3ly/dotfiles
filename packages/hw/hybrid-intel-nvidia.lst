@@ -1,0 +1,5 @@
+# ── hw/hybrid-intel-nvidia.lst ────────────────────────────────────────────────
+# Why: Intel iGPU + NVIDIA dGPU laptops; installed with hw/intel.lst and hw/nvidia.lst.
+# Format: one package per line, # reason. (AUR) lines say why no official package fits.
+
+nvidia-prime                # prime-run: start one app on the NVIDIA GPU

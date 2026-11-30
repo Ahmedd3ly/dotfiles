@@ -1,0 +1,8 @@
+# ── hw/nvidia.lst ─────────────────────────────────────────────────────────────
+# Why: NVIDIA GPU (gpu nvidia, and the dGPU of hybrid-intel-nvidia).
+# Not listed: nvidia-utils, egl-wayland (dependencies of nvidia-open).
+# Format: one package per line, # reason. (AUR) lines say why no official package fits.
+
+nvidia-open                 # open kernel modules, Turing (RTX 20) or newer; pulls nvidia-utils (nvidia-smi)
+
+# Pre-Turing cards need a different driver; not covered here.

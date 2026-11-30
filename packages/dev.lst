@@ -1,0 +1,15 @@
+# ── dev.lst ───────────────────────────────────────────────────────────────────
+# Why: development: LazyVim tooling, Node, Python, .NET 10 (chezmoi data dev).
+# Format: one package per line, # reason. (AUR) lines say why no official package fits.
+
+ripgrep                     # LazyVim grep and picker
+fd                          # LazyVim file finder
+lazygit                     # git UI inside Neovim
+tree-sitter-cli             # LazyVim builds parsers with it
+nodejs                      # Mason runs several language servers on Node
+npm                         # Mason installs Node-based servers with it
+uv                          # Python tools and venvs
+shellcheck                  # lints this repo's shell scripts
+dotnet-sdk-10.0             # .NET 10 LTS SDK, pinned
+aspnet-runtime-10.0         # runs ASP.NET Core apps
+aspnet-targeting-pack-10.0  # builds ASP.NET Core Web APIs

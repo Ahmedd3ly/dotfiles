@@ -1,0 +1,6 @@
+# ── hw/amd.gaming.lst ─────────────────────────────────────────────────────────
+# Why: 32-bit AMD drivers for Steam (gaming + AMD GPU). Needs [multilib]. Untested.
+# Format: one package per line, # reason. (AUR) lines say why no official package fits.
+
+lib32-mesa                  # 32-bit OpenGL for older games
+lib32-vulkan-radeon         # 32-bit Vulkan for Proton

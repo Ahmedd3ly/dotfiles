@@ -1,0 +1,7 @@
+# ── hw/intel.lst ──────────────────────────────────────────────────────────────
+# Why: Intel GPU (gpu intel, and the iGPU of hybrid-intel-nvidia).
+# Not listed: vulkan-icd-loader (hard dependency of vulkan-intel).
+# Format: one package per line, # reason. (AUR) lines say why no official package fits.
+
+vulkan-intel                # Vulkan driver for Intel GPUs
+intel-media-driver          # VA-API (iHD) video decode and encode

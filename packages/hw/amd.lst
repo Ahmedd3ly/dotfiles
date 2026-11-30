@@ -1,0 +1,6 @@
+# ── hw/amd.lst ────────────────────────────────────────────────────────────────
+# Why: AMD GPU (gpu amd). VA-API comes from mesa (provides libva-mesa-driver).
+# Untested on real hardware; checked with pacman -Si only.
+# Format: one package per line, # reason. (AUR) lines say why no official package fits.
+
+vulkan-radeon               # Vulkan driver for AMD GPUs

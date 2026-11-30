@@ -1,0 +1,22 @@
+# ── base.lst ──────────────────────────────────────────────────────────────────
+# Why: the pacstrap set: what the new system needs to boot, log in and fetch
+# this repo. pacstrap reads it with hw/cpu-<vendor>.lst (install/ARCH_INSTALL.md).
+# Format: one package per line, # reason. (AUR) lines say why no official package fits.
+
+base                        # minimal Arch userland
+base-devel                  # makepkg toolchain for AUR builds; also pulls in sudo
+linux                       # the kernel
+linux-firmware              # firmware blobs for GPUs, Wi-Fi and Bluetooth
+btrfs-progs                 # root filesystem is Btrfs (subvolumes, scrub)
+grub                        # bootloader (installed and signed by hand, RUNBOOK Secure Boot)
+grub-btrfs                  # boot menu entries for Timeshift snapshots
+inotify-tools               # grub-btrfsd watches the snapshot folder with it
+efibootmgr                  # grub-install writes the UEFI boot entry with it
+networkmanager              # network after the first boot (nmtui, nmcli)
+zram-generator              # compressed swap in RAM (system/common zram-generator.conf)
+reflector                   # fresh mirrorlist (system/common reflector.conf)
+pacman-contrib              # paccache, pacdiff, checkupdates (spring-clean, sysupdate)
+cronie                      # cron for Timeshift's scheduled snapshots (cron.d/timeshift-hourly)
+git                         # chezmoi init clones this repo; etckeeper and paru need it too
+zsh                         # login shell
+neovim                      # editor, needed from the chroot onwards

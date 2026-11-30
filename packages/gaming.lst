@@ -1,0 +1,10 @@
+# ── gaming.lst ────────────────────────────────────────────────────────────────
+# Why: games (chezmoi data gaming). Needs [multilib] (system/common pacman.conf);
+# the 32-bit drivers are in hw/<gpu>.gaming.lst.
+# Format: one package per line, # reason. (AUR) lines say why no official package fits.
+
+steam                       # Steam and Proton; library on /games/SteamLibrary
+heroic-games-launcher-bin   # (AUR) Epic, GOG and Amazon games; no official package, -bin is upstream's
+
+# Not installed on purpose: gamemode (overlaps TLP), mangohud (no benchmarking),
+# gamescope (flaky on NVIDIA under Hyprland). Add one when a game needs it.

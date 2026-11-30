@@ -1,0 +1,22 @@
+# ── core.lst ──────────────────────────────────────────────────────────────────
+# Why: command-line tools every machine gets, desktop or not.
+# Format: one package per line, # reason. (AUR) lines say why no official package fits.
+
+timeshift                   # Btrfs snapshots before updates and risky changes
+etckeeper                   # /etc under local git
+chezmoi                     # deploys this repo
+paru-bin                    # (AUR) the AUR helper itself; paru is in no official repo, -bin avoids a Rust build
+pacutils                    # pacreport: unowned files and the package audit (RUNBOOK)
+sbctl                       # Secure Boot keys and signing (RUNBOOK, Secure Boot)
+openssh                     # ssh-agent.service, ~/.ssh/config and git over SSH
+man-db                      # man command
+man-pages                   # Linux and POSIX man pages
+jq                          # JSON glue in scripts (hyprctl -j, palette.json)
+unzip                       # zip archives; Mason unpacks language servers with it
+zsh-autosuggestions         # fish-style suggestions without a framework
+zsh-syntax-highlighting     # command highlighting as you type
+zsh-completions             # extra completion definitions
+starship                    # prompt, coloured from the palette (matugen template)
+fzf                         # fuzzy history and file search in zsh
+eza                         # ls replacement with icons (aliases in 30-aliases.zsh)
+fastfetch                   # system summary on every new shell
