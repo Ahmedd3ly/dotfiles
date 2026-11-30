@@ -27,9 +27,9 @@ Ahmed is a software engineer (.NET, Python, Odoo): explain the why, skip basics.
   deployed copy. /etc is tracked by etckeeper (local): commit after changes.
 - Generated colour files (matugen outputs: accents.*, colors.*) are never
   edited by hand; change ~/.config/matugen/templates instead.
-- Packages: `pkg_minimal.lst` in the repo is the curated list. Official repos
+- Packages: `packages/pkg_minimal.lst` in the repo is the curated list. Official repos
   over AUR; every AUR package needs a one-line justification there.
-- Manual system steps (GRUB theme, autologin, watchdogs...) are in RUNBOOK.md.
+- Manual system steps (GRUB theme, autologin, watchdogs...) are in docs/RUNBOOK.md.
 
 ## Conventions
 - Hyprland config is Lua only (`hl.*` API), never hyprlang. Check every key and
