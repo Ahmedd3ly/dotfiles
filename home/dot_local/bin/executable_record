@@ -3,7 +3,7 @@
 # █▀▄ ██▄ █▄▄ █▄█ █▀▄ █▄▀
 #
 # Why: record the monitor you're on, with what the system plays and your
-# mic, using wf-recorder; one key toggles it (binds.lua: SUPER+Alt+R). Press
+# mic, using wf-recorder; one key toggles it (binds.lua: SUPER+Shift+R). Press
 # again to stop: wf-recorder gets SIGINT, so the file is finalised properly.
 # Audio: wf-recorder takes one source, so while recording a temporary
 # PipeWire null sink "rec_mix" gets two loopbacks, the default output's
@@ -80,4 +80,4 @@ if ! pgrep -x wf-recorder >/dev/null; then
     notify -u critical "Recording failed" "$(tail -n 1 "$log" 2>/dev/null) (log: $log)"
     exit 1
 fi
-notify "Recording $output" "SUPER+Alt+R again to stop"
+notify "Recording $output" "SUPER+Shift+R again to stop"
