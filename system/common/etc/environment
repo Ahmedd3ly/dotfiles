@@ -1,0 +1,14 @@
+#: /etc/environment  [system/common]
+#: What: System-wide EDITOR and VISUAL (read by pam_env at login).
+#: Why: sudoedit, git and systemctl edit use Neovim for every user, including root.
+#: Host: every machine
+#: Verify: printenv EDITOR = nvim (new login)
+#: Undo: sudo mv /etc/environment.anubis-bak /etc/environment (system/apply keeps the old copy)
+#: (Lines starting "#:" are repo-only: system/apply strips them.)
+#
+# This file is parsed by pam_env module
+#
+# Syntax: simple "KEY=VAL" pairs on separate lines
+#
+EDITOR=nvim
+VISUAL=nvim
