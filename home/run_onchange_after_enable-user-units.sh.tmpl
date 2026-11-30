@@ -22,5 +22,5 @@ systemctl --user enable \
     hyprsunset.service \
     waybar.service \
     ssh-agent.service \
-    crash-notify.path \
-    battery-notify.timer
+    crash-notify.path{{ if .laptop }} \
+    battery-notify.timer{{ end }}
