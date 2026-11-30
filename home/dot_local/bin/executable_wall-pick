@@ -14,11 +14,9 @@ dir=$(theme-get --walls)
 theme="${XDG_CONFIG_HOME:-$HOME/.config}/rofi/wallpicker.rasi"
 cur=$(readlink -f "${XDG_CACHE_HOME:-$HOME/.cache}/wall/current" 2>/dev/null || true)
 
-# Logical width of the focused monitor (resolution / scale).
-mon_w=$(hyprctl monitors 2>/dev/null | awk '
-    / at / && /@/ { split($1, r, "x"); w = r[1] }
-    /scale:/      { s = $2 }
-    /focused: yes/ { printf "%d", w / s }' || true)
+# Logical width of the focused monitor (resolution / scale; rotated: height).
+mon_w=$(hyprctl monitors -j 2>/dev/null | jq -r '.[] | select(.focused)
+    | (if .transform % 2 == 1 then .height else .width end) / .scale | floor' || true)
 mon_w=${mon_w:-1920}
 
 # Rows go through a temp file: they hold NUL separators (name\0icon\x1fthumb),
