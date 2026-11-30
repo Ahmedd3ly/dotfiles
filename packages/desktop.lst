@@ -41,7 +41,7 @@ hyprpicker                      # colour picker
 adw-gtk-theme                   # GTK3/4 base theme that matugen recolours
 bibata-cursor-theme-bin         # (AUR) Bibata cursors are in no official repo; -bin skips the build
 tela-circle-icon-theme-dracula  # icon theme for rofi and GTK
-qt6-wayland                     # Qt apps (screen-share picker) run natively on Wayland
+qt6-wayland                     # Qt 6 apps use Wayland, not XWayland (QT_QPA_PLATFORM in uwsm env)
 ttf-jetbrains-mono-nerd         # bar and UI font with Nerd icons
 ttf-cascadia-code-nerd          # kitty font (CaskaydiaCove)
 noto-fonts                      # default sans/serif, includes Arabic
