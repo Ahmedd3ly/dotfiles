@@ -32,6 +32,7 @@ if pgrep -x wf-recorder >/dev/null; then
     pkill -INT -x wf-recorder
     while pgrep -x wf-recorder >/dev/null; do sleep 0.1; done   # file finalised
     unmix
+    # shellcheck disable=SC2088  # "~" is display text in the notification
     notify "Recording saved" "$(cat "$state" 2>/dev/null || echo "~/Videos/Recordings")"
     rm -f "$state"
     exit 0

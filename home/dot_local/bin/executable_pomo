@@ -21,6 +21,7 @@ self="$HOME/.local/bin/pomo"   # absolute: systemd's PATH has no ~/.local/bin
 # State: phase (idle|focus|short|long), round (1..ROUNDS), end (epoch while
 # running), left (seconds while paused, else 0).
 phase=idle round=1 end=0 left=0
+# shellcheck source=/dev/null  # pomo's own state file (phase, round, end, left)
 [[ -r $state ]] && source "$state"
 
 save() {

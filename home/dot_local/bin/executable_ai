@@ -23,9 +23,9 @@ agent="${agent:-claude}"
 
 mode=chat
 case "${1:-}" in
-    -r) mode=plan;  shift ;;
-    -p) mode=print; shift ;;
-    -c) mode=continue; shift ;;
+    -r) mode="plan"; shift ;;
+    -p) mode="print"; shift ;;
+    -c) mode="continue"; shift ;;
 esac
 
 case "$agent" in
