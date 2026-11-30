@@ -4,9 +4,9 @@ Why: chezmoi manages `$HOME` only. These are the files under `/etc` that make a
 machine Anubis, kept at their real paths and installed by hand after review.
 
 ```
-system/apply                     # dry run: diff every file against the live one
-system/apply --host z16          # common + the Z16 overlay
-system/apply --host z16 --install  # ask y/N per differing file, sudo install -D
+system/apply                     # dry run: common + the overlay named by chezmoi data .hardware
+system/apply --install           # ask y/N per differing file, sudo install -D
+system/apply --host z16          # name the overlay yourself (--host generic: common only)
 ```
 
 - `common/` is for every machine; `hosts/<name>/` adds files for one machine (`z16`: MSI Creator Z16).

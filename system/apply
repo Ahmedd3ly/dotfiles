@@ -6,17 +6,17 @@
 # machine, one reviewed diff at a time. Nothing is written without --install
 # and a "y" per file; follow-up commands are printed, never run.
 # Usage: system/apply [--host <name>] [--dry-run|--install]
-#   --host     add system/hosts/<name> on top of system/common (e.g. z16)
+#   --host     add system/hosts/<name> on top of common; default: chezmoi's .hardware
 #   --dry-run  (default) show diff -u live -> repo for every file; exit 1 if any differ
 #   --install  same, then ask y/N per differing file; installs with sudo install -D
 # Repo files may start with "#:" lines (documentation); they are stripped, and
 # @USER@ is replaced with $USER, before comparing or installing.
-# Needs only bash, coreutils and diffutils.
+# Needs only bash, coreutils and diffutils (and chezmoi when --host is left out).
 set -euo pipefail
 shopt -s globstar nullglob dotglob
 
 here=$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")
-mode=dry-run host=
+mode=dry-run host='' host_set=0
 usage() {  # print the Usage block above (lines 8-14)
     local -a l
     mapfile -t -s 7 -n 7 l <"${BASH_SOURCE[0]}"
@@ -25,8 +25,8 @@ usage() {  # print the Usage block above (lines 8-14)
 }
 while (($#)); do
     case $1 in
-        --host) [[ $# -ge 2 ]] || usage; host=$2; shift 2 ;;
-        --host=*) host=${1#*=}; shift ;;
+        --host) [[ $# -ge 2 ]] || usage; host=$2 host_set=1; shift 2 ;;
+        --host=*) host=${1#*=} host_set=1; shift ;;
         --dry-run) mode=dry-run; shift ;;
         --install) mode=install; shift ;;
         -h|--help) usage ;;
@@ -37,6 +37,16 @@ if ((EUID == 0)); then
     echo "apply: run as your own user; it uses sudo per file (and \$USER fills @USER@)" >&2
     exit 2
 fi
+# No --host: the host profile chosen at `chezmoi init` (data key hardware).
+if ((!host_set)); then
+    if host=$(chezmoi execute-template '{{ .hardware }}' 2>/dev/null) && [[ -n $host ]]; then
+        echo "apply: host from chezmoi data: $host"
+    else
+        host=
+        echo "apply: no chezmoi data (run chezmoi init); common files only" >&2
+    fi
+fi
+[[ $host == generic ]] && host=  # generic = no overlay
 layers=(common)
 if [[ -n $host ]]; then
     [[ -d $here/hosts/$host ]] || { echo "apply: no such host: system/hosts/$host" >&2; exit 2; }
