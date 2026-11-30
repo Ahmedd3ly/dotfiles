@@ -134,23 +134,23 @@ else
 fi
 
 # ---------- 7. Package list audit -----------------------------------------
-announce "pkg_minimal.lst vs installed (pacman -Qqe)"
-LIST="$(chezmoi execute-template '{{ .chezmoi.workingTree }}' 2>/dev/null)/packages/pkg_minimal.lst"
-if [[ -f $LIST ]]; then
-  listed=$(awk '!/^[[:space:]]*#/ && NF {print $1}' "$LIST" | sort -u)
-  # The pacstrap set is documented in the list's header, not as entries.
-  pacstrap=$(awk '/NOT repeated here:/ {f=1; next}
-                    f && /^#   / {sub(/^#[ ]+/, ""); print; next}
-                    f {exit}' "$LIST" | tr ' ' '\n' | sed '/^$/d' | sort -u)
+announce "Package lists for this profile vs installed (pacman -Qqe)"
+LISTS="$(chezmoi execute-template '{{ .chezmoi.workingTree }}' 2>/dev/null)/packages/lists"
+if [[ -x $LISTS ]] && files=$("$LISTS"); then
+  # shellcheck disable=SC2016  # $1 is awk's field, not a shell variable
+  listed=$(xargs awk '!/^[[:space:]]*#/ && NF {print $1}' <<<"$files" | sort -u)
   explicit=$(pacman -Qqe | sort -u)
   notinst=$(comm -23 <(echo "$listed") <(pacman -Qq | sort -u))
-  notlisted=$(comm -13 <(printf '%s\n%s\n' "$listed" "$pacstrap" | sort -u) <(echo "$explicit"))
+  asdep=$(comm -23 <(echo "$listed") <(echo "$explicit") | comm -12 - <(pacman -Qq | sort -u))
+  notlisted=$(comm -13 <(echo "$listed") <(echo "$explicit"))
   note "Listed, not installed: ${notinst:-none}" | tr '\n' ' '
   echo
-  note "Installed, not listed: ${notlisted:-none}" | tr '\n' ' '
+  note "Listed, installed only as a dependency (pacman -D --asexplicit): ${asdep:-none}" | tr '\n' ' '
+  echo
+  note "Installed, not listed (add a line, or see packages/README.md): ${notlisted:-none}" | tr '\n' ' '
   echo
 else
-  note "pkg_minimal.lst not found (chezmoi source missing?); skipped."
+  note "packages/lists not found or no chezmoi data (run chezmoi init); skipped."
 fi
 
 # ---------- 8. Dev tool caches ---------------------------------------------

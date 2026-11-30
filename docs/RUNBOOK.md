@@ -200,8 +200,9 @@ daemon-reload`, and remove the hyprlock line from autostart.lua.
 
 ## Package audit
 
-Why: pkg_minimal.lst should match what is installed on purpose, so a rebuild
-installs exactly this system. Run after adding or removing software.
+Why: the package lists for this profile (packages/, read by packages/lists)
+should match what is installed on purpose, so a rebuild installs exactly this
+system. Run after adding or removing software.
 
 `spring-clean` (~/.local/bin, monthly or after a big update; `--upgrade`
 adds paru -Syu + pacdiff) runs everything below plus the cache, journal,
@@ -209,16 +210,16 @@ coredump and Trash cleanup, asking before each destructive step. The
 manual commands stay here for when the script isn't available.
 
 ```bash
-L=~/.local/share/chezmoi/packages/pkg_minimal.lst
-awk '!/^[[:space:]]*#/ && NF {print $1}' "$L" | sort -u > /tmp/listed
-pacman -Qqe | sort -u > /tmp/inst
-echo "listed, not installed:"; comm -23 /tmp/listed /tmp/inst
-echo "installed, not listed:"; comm -13 /tmp/listed /tmp/inst
+L=~/.local/share/chezmoi/packages
+listed=$($L/lists | xargs awk '!/^[[:space:]]*#/ && NF {print $1}' | sort -u)
+echo "listed, not installed explicitly:"; comm -23 <(echo "$listed") <(pacman -Qqe | sort)
+echo "installed, not listed:"; comm -13 <(echo "$listed") <(pacman -Qqe | sort)
 echo "orphans:"; pacman -Qqdt
 ```
 
-"installed, not listed" also shows the pacstrap set named in the list's
-header; anything else either gets a line in the list or gets removed.
+The lists include the pacstrap set (base.lst), so both directions should be
+empty. Anything "installed, not listed" gets a line or gets removed; the
+hard dependencies left out on purpose are in packages/README.md.
 
 Files no package owns (needs pacutils):
 
@@ -356,13 +357,10 @@ grid inside a handheld frame. Code: ~/.local/bin/gamelauncher (entry) and
 ~/.local/lib/gamelauncher/{steam,heroic,manual}.py, standard library only.
 [multilib] is already enabled (ARCH_INSTALL.md, Phase 4).
 
-Packages: the Gaming section of pkg_minimal.lst (steam, the lib32 drivers,
-heroic-games-launcher-bin). Not installed on purpose: gamemode, mangohud,
-gamescope (the list says why).
-
-```bash
-paru -S --needed steam lib32-mesa lib32-vulkan-intel lib32-nvidia-utils heroic-games-launcher-bin
-```
+Packages: packages/gaming.lst (steam, heroic-games-launcher-bin) and the
+32-bit drivers in hw/<gpu>.gaming.lst, both installed when the profile has
+gaming = true. Not installed on purpose: gamemode, mangohud, gamescope
+(gaming.lst says why).
 
 1. Steam: start it, Settings > Storage > add /games/SteamLibrary.
 2. Heroic: log in to the stores, then Settings > General: default install
