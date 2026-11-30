@@ -135,7 +135,7 @@ fi
 
 # ---------- 7. Package list audit -----------------------------------------
 announce "pkg_minimal.lst vs installed (pacman -Qqe)"
-LIST="$(chezmoi source-path 2>/dev/null)/pkg_minimal.lst"
+LIST="$(chezmoi execute-template '{{ .chezmoi.workingTree }}' 2>/dev/null)/packages/pkg_minimal.lst"
 if [[ -f $LIST ]]; then
   listed=$(awk '!/^[[:space:]]*#/ && NF {print $1}' "$LIST" | sort -u)
   # The pacstrap set is documented in the list's header, not as entries.

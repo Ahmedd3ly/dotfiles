@@ -10,7 +10,7 @@
 #        not all of $HOME)
 set -euo pipefail
 if (( ! $# )); then
-    cd "$(chezmoi source-path 2>/dev/null || echo "$HOME")"
+    cd "$(chezmoi execute-template '{{ .chezmoi.workingTree }}' 2>/dev/null || echo "$HOME")"
     set -- ai
 fi
 # shellcheck disable=SC2016  # expanded by the inner sh, not here
