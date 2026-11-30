@@ -15,7 +15,7 @@ LOCK_DELAY=3   # seconds between the break notification and the lock
 
 state_dir="${XDG_RUNTIME_DIR:-/run/user/$UID}/pomo"
 state="$state_dir/state"
-unit=pomo-next
+unit=pomo-next   # name prefix: each schedule gets a unique unit (see schedule)
 self="$HOME/.local/bin/pomo"   # absolute: systemd's PATH has no ~/.local/bin
 
 # State: phase (idle|focus|short|long), round (1..ROUNDS), end (epoch while
@@ -32,10 +32,13 @@ refresh() {   # 14: this module, 11: the bell (DND icon)
     pkill -RTMIN+11 waybar 2>/dev/null || true
 }
 dnd() { makoctl mode "$1" do-not-disturb > /dev/null 2>&1 || true; }   # -a / -r
-cancel() { systemctl --user stop "$unit.timer" 2>/dev/null || true; }
+cancel() { systemctl --user stop "$unit-*.timer" 2>/dev/null || true; }   # glob: loaded units only
 schedule() {   # $1 = seconds from now
+    # Unique name: `next` schedules the break from inside the running
+    # pomo-next-* service, so a fixed name is "already loaded" and set -e
+    # killed the script before save/notify/lock.
     cancel
-    systemd-run --user --quiet --collect --unit="$unit" \
+    systemd-run --user --quiet --collect --unit="$unit-${EPOCHREALTIME/./}" \
         --on-active="$1s" --timer-property=AccuracySec=1s "$self" next
     end=$(( $(date +%s) + $1 )) left=0
 }
