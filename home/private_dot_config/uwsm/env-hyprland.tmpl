@@ -1,3 +1,4 @@
+{{- if eq .gpu "hybrid-intel-nvidia" -}}
 # Intel drives eDP-1 and stays primary. NVIDIA is added only when it's on the bus;
 # gpu-off.service removes it on battery boots.
 if [ -e /dev/dri/nvidia-dgpu ]; then
@@ -5,3 +6,6 @@ if [ -e /dev/dri/nvidia-dgpu ]; then
 else
     export AQ_DRM_DEVICES=/dev/dri/intel-igpu
 fi
+{{ else -}}
+# Single GPU ({{ .gpu }}): Hyprland picks it by itself, so AQ_DRM_DEVICES stays unset.
+{{ end -}}
