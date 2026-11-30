@@ -16,9 +16,8 @@ dir="${XDG_DATA_HOME:-$HOME/.local/share}/tutor"
 mkdir -p "$dir"
 cd "$dir"
 
-# Continue the last tutoring session. Needs one to exist: if this folder is
-# ever wiped, start one once with `cd ~/.local/share/tutor && ai`.
-set -- ai -c
+# `ai -c` continues the last tutoring session; with none yet (new machine,
+# wiped folder) it exits 1, so a fresh one starts instead.
 
 # Same theme + wallpaper accents as every kitty (theme.conf); this window
 # only swaps the base for the theme's "mantle" (one shade deeper; theme-get),
@@ -29,4 +28,4 @@ exec kitty --class tutor \
     -o font_size=11.5 \
     -o background="#$(theme-get mantle 2>/dev/null || echo 181825)" \
     -o cursor_shape=beam \
-    sh -c '"$@" || { s=$?; printf "\n[%s exited with status %s; Enter closes]" "$1" "$s"; read -r _; }' sh "$@"
+    sh -c 'ai -c || ai || { s=$?; printf "\n[ai exited with status %s; Enter closes]" "$s"; read -r _; }'
