@@ -1,0 +1,23 @@
+#: /etc/systemd/system/gpu-off.service  [system/hosts/z16]
+#: What: On battery boots, removes the RTX 4070 (PCI 01:00.0/.1) before udev coldplug.
+#: Why: The dGPU cannot runtime-suspend on this firmware: about 7.5 W at idle (docs: POWER.md).
+#: Host: z16
+#: Verify: boot on battery: lspci -d 10de: prints nothing
+#: Undo: sudo systemctl disable gpu-off.service; sudo rm /etc/systemd/system/gpu-off.service
+#: (Lines starting "#:" are repo-only: system/apply strips them.)
+# Why: RTX 4070 can't runtime-suspend on this firmware (RTD3 "Not supported") and costs
+# ~7.5 W idle. On battery boots, remove it BEFORE udev coldplug binds nvidia, so there is
+# no driver to race. Restore: echo 1 | sudo tee /sys/bus/pci/rescan, then restart session.
+[Unit]
+Description=Remove NVIDIA dGPU from the PCI bus on battery boots
+DefaultDependencies=no
+Before=systemd-udev-trigger.service
+ConditionACPower=false
+
+[Service]
+Type=oneshot
+TimeoutStartSec=10
+ExecStart=/bin/sh -c 'echo 1 > /sys/bus/pci/devices/0000:01:00.1/remove; echo 1 > /sys/bus/pci/devices/0000:01:00.0/remove'
+
+[Install]
+WantedBy=sysinit.target

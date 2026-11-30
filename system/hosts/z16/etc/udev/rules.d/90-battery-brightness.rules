@@ -1,0 +1,9 @@
+#: /etc/udev/rules.d/90-battery-brightness.rules  [system/hosts/z16]
+#: What: On unplug, caps the eDP-1 backlight at 40 %; never raises it.
+#: Why: About 2.4 W saved on battery.
+#: Host: z16
+#: Verify: unplug; brightnessctl -m: field 4 <= 40%
+#: Undo: sudo rm /etc/udev/rules.d/90-battery-brightness.rules; sudo udevadm control --reload
+#: (Lines starting "#:" are repo-only: system/apply strips them.)
+# Why: on unplug, cap the eDP-1 backlight at 40 % (~2.4 W saved). Only lowers, never raises.
+SUBSYSTEM=="power_supply", ACTION=="change", ATTR{type}=="Mains", ATTR{online}=="0", RUN+="/bin/sh -c 'b=/sys/class/backlight/intel_backlight; m=$$(( $$(cat $$b/max_brightness) * 40 / 100 )); [ $$(cat $$b/brightness) -gt $$m ] && echo $$m > $$b/brightness'"

@@ -1,0 +1,8 @@
+#: /etc/udev/rules.d/90-touchscreen-off.rules  [system/hosts/z16]
+#: What: Deauthorizes the ELAN touchscreen (USB 04f3:403e) at plug-in.
+#: Why: Unused, and it keeps the xHCI controller awake (etckeeper 0aaea35).
+#: Host: z16
+#: Verify: hyprctl devices lists no ELAN touch device
+#: Undo: sudo rm /etc/udev/rules.d/90-touchscreen-off.rules; sudo udevadm control --reload; reboot
+#: (Lines starting "#:" are repo-only: system/apply strips them.)
+ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="04f3", ATTR{idProduct}=="403e", ATTR{authorized}="0"

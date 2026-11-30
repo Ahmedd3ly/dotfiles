@@ -1,0 +1,11 @@
+#: system/hosts/z16/units: systemd unit states this host needs, as symlinks in /etc.
+#: Why: links can't be installed as files; system/apply checks each one with
+#: readlink and prints the systemctl command when it is missing (never runs it).
+#: Format: "enable <unit> <WantedBy target>" or "mask <unit>". "#" starts a comment.
+
+# gpu-off.service: WantedBy=sysinit.target in its [Install] section.
+enable gpu-off.service sysinit.target
+# TLP asks for these masks so its boot-time radio switching works
+# (/usr/share/tlp/tlp-func-base: RFKILL_SERVICES); 10-z16.conf sets no *_ON_STARTUP yet.
+mask systemd-rfkill.service
+mask systemd-rfkill.socket
