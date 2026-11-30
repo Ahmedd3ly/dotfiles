@@ -1,0 +1,150 @@
+#!/usr/bin/env bash
+# █░░ █ █▄░█ ▀█▀
+# █▄▄ █ █░▀█ ░█░
+#
+# Why: one command that runs every check CI runs, so a broken script, Lua file,
+# JSON file, template or doc link is caught before it reaches a machine.
+# Usage: scripts/lint     exit 0 = clean, 1 = something failed (each failure printed)
+# Needs: bash, git, shellcheck, luac (5.4+), python3, chezmoi. Changes nothing.
+set -uo pipefail
+
+root=$(git -C "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")" rev-parse --show-toplevel)
+cd "$root" || exit 2
+tmp=$(mktemp -d)
+trap 'rm -rf -- "$tmp"' EXIT
+fail=0
+bad() { printf 'FAIL %s\n' "$*"; fail=1; }
+section() { printf '== %s\n' "$*"; }
+
+mapfile -t files < <(git ls-files)
+is_shell() { head -n1 -- "$1" 2>/dev/null | grep -qE '^#!.*(/|env )(ba)?sh\b'; }
+
+# JSON with // and /* */ comments (waybar, fastfetch); strict otherwise.
+jsonc() {
+    python3 -I - "$@" <<'EOF'
+import json, sys
+def strip(t):
+    o, i, n, s = [], 0, len(t), False
+    while i < n:
+        c = t[i]
+        if s:
+            o.append(c)
+            if c == '\\': o.append(t[i + 1]); i += 2; continue
+            if c == '"': s = False
+            i += 1; continue
+        if c == '"': s = True; o.append(c); i += 1; continue
+        if t.startswith('//', i):
+            while i < n and t[i] != '\n': i += 1
+            continue
+        if t.startswith('/*', i): i = t.index('*/', i) + 2; continue
+        o.append(c); i += 1
+    return ''.join(o)
+rc = 0
+for f in sys.argv[1:]:
+    try: json.loads(strip(open(f, encoding='utf-8').read()))
+    except Exception as e: print(f'FAIL json {f}: {e}'); rc = 1
+sys.exit(rc)
+EOF
+}
+
+section "shell: shellcheck -S warning"
+sh=()
+for f in "${files[@]}"; do
+    [[ -f $f && $f != *.tmpl ]] && is_shell "$f" && sh+=("$f")
+done
+shellcheck -S warning "${sh[@]}" || bad "shellcheck (above)"
+echo "   ${#sh[@]} scripts"
+
+section "python: syntax"
+n=0
+for f in "${files[@]}"; do
+    [[ -f $f ]] || continue
+    if [[ $f == *.py ]] || head -n1 -- "$f" | grep -q '^#!.*python'; then
+        python3 -I -c 'import ast, sys; ast.parse(open(sys.argv[1], encoding="utf-8").read(), sys.argv[1])' "$f" || bad "python $f"
+        n=$((n + 1))
+    fi
+done
+echo "   $n files"
+
+section "lua: luac -p"
+n=0
+for f in "${files[@]}"; do
+    [[ $f == *.lua ]] || continue
+    luac -p -- "$f" || bad "lua $f"
+    n=$((n + 1))
+done
+echo "   $n files"
+
+section "json/jsonc: parse"
+js=()
+for f in "${files[@]}"; do [[ $f == *.json || $f == *.jsonc ]] && js+=("$f"); done
+jsonc "${js[@]}" || fail=1
+echo "   ${#js[@]} files"
+
+section "templates: render for every profile, then check the output"
+# hardware gpu cpu laptop dev gaming work_odoo; covers each GPU and both
+# sides of every bool.
+profiles=(
+    "z16 hybrid-intel-nvidia intel true true true true"
+    "generic intel intel false false false false"
+    "generic amd amd false true true false"
+    "generic nvidia intel false true true true"
+    "generic hybrid-intel-nvidia intel true false false false"
+)
+mapfile -t tmpls < <(printf '%s\n' "${files[@]}" | grep -E '^home/.*\.tmpl$' | grep -v '/\.chezmoi\.toml\.tmpl$'; echo home/.chezmoiignore)
+check_render() {  # $1 = target path (for the type), $2 = rendered file
+    case $1 in
+        *.lua) luac -p -- "$2" || bad "lua (rendered) $1" ;;
+        *.json | *.jsonc) jsonc "$2" >/dev/null || bad "json (rendered) $1" ;;
+        */uwsm/*) sh -n "$2" || bad "sh (rendered) $1" ;;
+        *)  if is_shell "$2"; then shellcheck -S warning "$2" || bad "shellcheck (rendered) $1"; fi ;;
+    esac
+}
+for p in "${profiles[@]}"; do
+    read -r hw gpu cpu lap dev gam odoo <<<"$p"
+    cfg=$tmp/$hw-$gpu-$lap.toml
+    printf '[data]\nhardware = "%s"\ngpu = "%s"\ncpu = "%s"\nlaptop = %s\ndev = %s\ngaming = %s\nwork_odoo = %s\n' \
+        "$hw" "$gpu" "$cpu" "$lap" "$dev" "$gam" "$odoo" >"$cfg"
+    cz=(chezmoi --source "$root/home" --config "$cfg" --persistent-state "$tmp/state.boltdb" --cache "$tmp/cache")
+    for t in "${tmpls[@]}"; do
+        out=$tmp/out
+        "${cz[@]}" execute-template <"$t" >"$out" 2>"$tmp/err" || { bad "render $t ($p): $(head -n1 "$tmp/err")"; continue; }
+        check_render "${t%.tmpl}" "$out"
+    done
+    # The rendered config template must be valid TOML with the profile's answers.
+    "${cz[@]}" execute-template --init \
+        --promptChoice "Hardware overlay=$hw" --promptChoice "GPU=$gpu" --promptChoice "CPU vendor=$cpu" \
+        --promptBool "Laptop=$lap" --promptBool "Dev tools (.NET, Python, Node)=$dev" \
+        --promptBool "Gaming (Steam, Heroic)=$gam" --promptBool "Odoo work setup=$odoo" \
+        <home/.chezmoi.toml.tmpl >"$tmp/cfg.toml" 2>"$tmp/err" \
+        && python3 -I -c 'import sys, tomllib; d = tomllib.load(open(sys.argv[1], "rb"))["data"]; sys.exit(d["hardware"] != sys.argv[2] or d["gpu"] != sys.argv[3])' "$tmp/cfg.toml" "$hw" "$gpu" \
+        || bad "config template ($p): $(head -n1 "$tmp/err")"
+    "$root/packages/lists" --source "$root/home" --config "$cfg" --persistent-state "$tmp/state.boltdb" >/dev/null \
+        || bad "packages/lists ($p)"
+done
+echo "   ${#tmpls[@]} templates x ${#profiles[@]} profiles"
+
+section "README numbers"
+aur=$(cat packages/*.lst packages/hw/*.lst | grep -E '^[^#[:space:]]+[[:space:]]+# \(AUR\)' | awk '{print $1}' | sort -u | wc -l)
+badge=$(grep -oE 'AUR_packages-[0-9]+' README.md | grep -oE '[0-9]+$')
+[[ $badge == "$aur" ]] || bad "README AUR badge says ${badge:-?}, packages/ has $aur (AUR) lines"
+bins=$(git ls-files home/dot_local/bin | wc -l)
+said=$(grep -oE '[0-9]+ short scripts' README.md | grep -oE '^[0-9]+')
+[[ $said == "$bins" ]] || bad "README says ${said:-?} short scripts, home/dot_local/bin has $bins"
+echo "   AUR $aur, scripts $bins"
+
+section "relative links in Markdown"
+n=0
+for f in "${files[@]}"; do
+    [[ $f == *.md && -f $f ]] || continue
+    while IFS= read -r l; do
+        l=${l%%#*}
+        [[ -z $l || $l == *://* || $l == mailto:* ]] && continue
+        n=$((n + 1))
+        [[ -e $(dirname -- "$f")/$l ]] || bad "link $f -> $l"
+    done < <(grep -oE '\]\([^)[:space:]]+\)|src="[^"]+"' -- "$f" | sed -E 's/^\]\((.*)\)$/\1/; s/^src="(.*)"$/\1/')
+done
+echo "   $n links"
+
+((fail)) && { echo "lint: FAILED"; exit 1; }
+echo "lint: ok"

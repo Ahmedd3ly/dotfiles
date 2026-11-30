@@ -1,0 +1,19 @@
+# ── lint ──────────────────────────────────────────────────────────────────────
+# Why: run scripts/lint on every push and pull request, in an Arch container,
+# so CI checks with the same shellcheck, luac (Lua 5.5) and chezmoi as the machine.
+name: lint
+on:
+  push:
+  pull_request:
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - name: Tools
+        run: pacman -Syu --noconfirm --needed git chezmoi shellcheck lua python
+      - uses: actions/checkout@v4
+      - name: Trust the checkout (container runs as root, files owned by the runner)
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - name: Lint
+        run: scripts/lint
