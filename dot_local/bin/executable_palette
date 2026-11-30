@@ -28,9 +28,10 @@ SS = 3  # supersampling: draw 3x, scale down for smooth round edges
 WALL = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "wall"
 OUT = Path(os.environ.get("XDG_RUNTIME_DIR", "/tmp")) / "palette.png"
 
-
-class Resized(Exception):
-    pass
+# SIGWINCH only sets a flag and stops the watcher; main() redraws. Raising
+# from the handler could land anywhere (inside draw(), Popen) as a traceback.
+resized = False
+watcher = None
 
 
 def rgb(hexstr):
@@ -108,27 +109,30 @@ def draw():
 
 
 def on_resize(*_):
-    raise Resized
+    global resized
+    resized = True
+    if watcher is not None:
+        watcher.kill()  # no-op once reaped; ends watcher.wait() below
 
 
 def main():
+    global resized, watcher
     if os.environ.get("TERM") != "xterm-kitty" and "KITTY_WINDOW_ID" not in os.environ:
         sys.exit("palette: needs kitty (it draws with kitty's image protocol)")
     sys.stdout.write("\x1b[?25l")  # hide the cursor while showing
     signal.signal(signal.SIGWINCH, on_resize)
-    watcher = None
     try:
-        draw()
         while True:
+            resized = False
+            draw()
+            if resized:  # resized while drawing: draw again at the new size
+                continue
             # wall-set replaces the link (ln -sfn): wait for that, then redraw.
             watcher = subprocess.Popen(["inotifywait", "-qq", "-e", "create", "-e", "moved_to",
                                         "--include", "/current$", str(WALL)])
-            try:
-                watcher.wait()
-            except Resized:
+            if resized:  # resized before `watcher` was set: the handler missed it
                 watcher.kill()
-                watcher.wait()
-            draw()
+            watcher.wait()
     except KeyboardInterrupt:
         pass
     finally:
