@@ -62,5 +62,14 @@ if [ -n "$sink" ]; then
     audio=(--audio=rec_mix.monitor)
 fi
 
-setsid -f wf-recorder -o "$output" "${enc[@]}" "${audio[@]}" -f "$file" >/dev/null 2>&1
+log="${XDG_RUNTIME_DIR:-/tmp}/record.log"
+setsid -f wf-recorder -o "$output" "${enc[@]}" "${audio[@]}" -f "$file" >/dev/null 2>"$log"
+# A bad encoder or output makes wf-recorder exit at once: check before
+# saying "Recording", and undo the mix if it is gone.
+sleep 1
+if ! pgrep -x wf-recorder >/dev/null; then
+    unmix; rm -f "$state"; [ -s "$file" ] || rm -f "$file"
+    notify -u critical "Recording failed" "$(tail -n 1 "$log" 2>/dev/null) (log: $log)"
+    exit 1
+fi
 notify "Recording $output" "SUPER+Alt+R again to stop"
