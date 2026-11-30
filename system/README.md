@@ -29,7 +29,7 @@ system/apply --host z16 --install  # ask y/N per differing file, sudo install -D
 | `environment` | common | EDITOR, VISUAL = nvim | log out and in |
 | `locale.gen` | common | en_US.UTF-8, ar_EG.UTF-8 | `locale-gen` |
 | `pacman.conf` | common | Color, ParallelDownloads, [multilib], IgnorePkg postgresql | – |
-| `systemd/journald.conf` | common | journal capped at 200M | `systemctl restart systemd-journald` |
+| `systemd/journald.conf.d/10-anubis.conf` | common | journal capped at 200M (stock journald.conf untouched) | `systemctl restart systemd-journald` |
 | `xdg/reflector/reflector.conf` | common | reflector: 20 latest HTTPS mirrors by rate | – |
 | `ssh/ssh_known_hosts` | common | github.com host keys (checked against api.github.com/meta, 2026-11-30) | – |
 | `mkinitcpio.conf.d/10-custom.conf` | z16 | `MODULES=(i915)`, systemd HOOKS with grub-btrfs-overlayfs | `mkinitcpio -P` |
