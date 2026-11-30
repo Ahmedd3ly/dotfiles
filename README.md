@@ -13,7 +13,7 @@
 <p>
   <img src="https://img.shields.io/badge/Maintained-Daily_driver-a6e3a1?style=flat-square&labelColor=313244" alt="Maintained: daily driver">
   <img src="https://img.shields.io/badge/Idle_on_battery-17.5_W-89b4fa?style=flat-square&labelColor=313244" alt="Idle on battery: 17.5 W">
-  <img src="https://img.shields.io/badge/AUR_packages-5-f9e2af?style=flat-square&labelColor=313244" alt="AUR packages: 5">
+  <img src="https://img.shields.io/badge/AUR_packages-7-f9e2af?style=flat-square&labelColor=313244" alt="AUR packages: 7">
   <img src="https://img.shields.io/badge/AI-engine--agnostic-f5c2e7?style=flat-square&labelColor=313244" alt="AI: engine-agnostic">
 </p>
 
@@ -25,7 +25,7 @@
 
 > **My daily driver**, built by hand on a bare Arch install. I started from HyDE's look,
 > threw away everything I didn't understand, and rebuilt the rest one layer at a time.
-> No installer, no theme engine, no background daemons: ~20 short scripts and a palette
+> No installer, no theme engine, no background daemons: 33 short scripts and a palette
 > that follows the wallpaper.
 
 ## Gallery
@@ -90,7 +90,7 @@
 Hyprland (Lua config) · uwsm · hyprlock · hypridle · hyprsunset · waybar · rofi · mako ·
 awww · matugen · kitty · zsh · starship · fastfetch · Thunar · Firefox · chezmoi ·
 etckeeper · Timeshift · Claude Code (behind an engine-neutral `ai` wrapper).
-Every package and why it's here: [`pkg_minimal.lst`](packages/pkg_minimal.lst).
+Every package and why it's here: [`packages/`](packages/README.md), one list per profile part (base, desktop, dev, gaming, GPU, laptop).
 
 </details>
 
