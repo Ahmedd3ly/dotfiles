@@ -44,8 +44,15 @@ mkdir -p "$dir"
 file="$dir/rec_$(date +%Y-%m-%d_%H-%M-%S).mp4"
 printf '%s\n' "$file" > "$state"
 
-# The stable path is a symlink; wf-recorder needs the real renderD node.
-igpu=$(readlink -e /dev/dri/by-path/pci-0000:00:02.0-render 2>/dev/null || true)
+# VA-API encoder node: the iGPU's render link (install/first-launch.sh), else
+# the only render node when there is exactly one and it isn't NVIDIA's (no
+# VA-API encode there), else software x264. wf-recorder needs the real node.
+igpu=$(readlink -e /dev/dri/intel-igpu-render 2>/dev/null || true)
+if [ -z "$igpu" ]; then
+    nodes=(/dev/dri/renderD*)
+    drv=$(basename "$(readlink -f "/sys/class/drm/${nodes[0]##*/}/device/driver" 2>/dev/null)" 2>/dev/null || true)
+    if [ ${#nodes[@]} -eq 1 ] && [ -e "${nodes[0]}" ] && [ "$drv" != nvidia ]; then igpu=${nodes[0]}; fi
+fi
 if [ -n "$igpu" ]; then enc=(-c h264_vaapi -d "$igpu"); else enc=(-c libx264); fi
 
 # Audio mix: system output + mic -> rec_mix (low-latency loopbacks).

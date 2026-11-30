@@ -312,12 +312,13 @@ zramctl
 
 ## Phase 7: Session and dotfiles
 
-Hybrid GPU names (Intel + NVIDIA only): a udev rule gives the GPUs stable names,
-because card numbers swap between boots. Run it before applying the dotfiles; the uwsm
-env files it also writes are then replaced by the tracked versions, on purpose.
+Hybrid GPU names (Intel + NVIDIA only): a udev rule gives the GPUs stable names
+(`/dev/dri/intel-igpu`, `nvidia-dgpu`, and `-render` links for VA-API), because the
+numbers swap between boots. Run it before applying the dotfiles: the tracked
+`~/.config/uwsm/env-hyprland` points AQ_DRM_DEVICES at these names.
 
 ```
-~/.local/share/chezmoi/install/first-launch.sh --primary intel
+~/.local/share/chezmoi/install/first-launch.sh
 ```
 
 Apply the dotfiles. Review first: `chezmoi diff` shows every file it will write.
