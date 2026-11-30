@@ -7,7 +7,7 @@
 # or green "up to date". Then the pending packages, old -> new version, and
 # "Apply updates now?". Yes = paru -Syu (repos and AUR together), with a
 # Timeshift snapshot first ONLY when a reboot-level package is in the batch
-# (kernel, firmware, NVIDIA, systemd, mesa: see CRITICAL), so small updates
+# (kernel, firmware, NVIDIA, systemd, mesa, the Hyprland stack: see CRITICAL), so small updates
 # don't fill Timeshift with snapshots. Afterwards it re-checks, shows the
 # summary again and refreshes the bar's count.
 # It never runs checkupdates itself: bar-updates is the single checker (one
@@ -16,11 +16,12 @@
 # Usage: sysupdate   (the bar opens it in a floating kitty, class sysupdate)
 set -uo pipefail
 
-# Packages that can leave the system unbootable or the session broken, and
-# need a reboot. Their presence (repo or AUR) is what triggers the snapshot.
-# linux-firmware[^ ]* also catches the split firmware packages
-# (linux-firmware-intel, -nvidia, ...).
-CRITICAL='^(linux|linux-firmware[^ ]*|nvidia[^ ]*|systemd|mesa) '
+# Packages that can leave the system unbootable or the session broken (a
+# Hyprland release can change the Lua API). Their presence (repo or AUR)
+# triggers the snapshot. linux-firmware[^ ]* also catches the split firmware
+# packages (linux-firmware-intel, -nvidia, ...); the trailing space keeps
+# hyprland from matching hyprland-qt-support.
+CRITICAL='^(linux|linux-firmware[^ ]*|nvidia[^ ]*|systemd|mesa|hyprland|aquamarine|hyprlang|hyprutils) '
 
 cache="${XDG_CACHE_HOME:-$HOME/.cache}/waybar" # written by bar-updates
 
@@ -78,13 +79,13 @@ elif ((total == 0)); then
 else
   list "Official repositories" "$repo_list"
   list "AUR" "$aur_list"
-  # Reboot-level packages in this batch, names only, on one line.
+  # Snapshot-worthy packages in this batch, names only, on one line.
   critical=$(printf '%s\n%s\n' "$repo_list" "$aur_list" | grep -E "$CRITICAL" | awk '{print $1}' | paste -sd' ')
   if [[ -n $critical ]]; then
-    printf '\n  %sReboot-level: %s%s\n' "$Y" "$critical" "$N"
-    printf '  %sA Timeshift snapshot is taken first; reboot afterwards.%s\n' "$Y" "$N"
+    printf '\n  %sSnapshot-worthy: %s%s\n' "$Y" "$critical" "$N"
+    printf '  %sA Timeshift snapshot is taken first; reboot (Hyprland stack: log in again) afterwards.%s\n' "$Y" "$N"
   else
-    printf '\n  %sNo reboot-level packages: no snapshot needed.%s\n' "$G" "$N"
+    printf '\n  %sNo snapshot-worthy packages: no snapshot needed.%s\n' "$G" "$N"
   fi
   read -rp $'\n  Apply updates now? [Y/n] ' answer
   if [[ -z $answer || $answer =~ ^[Yy] ]]; then

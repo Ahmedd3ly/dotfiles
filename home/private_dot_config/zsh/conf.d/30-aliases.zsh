@@ -13,3 +13,4 @@ alias ll='ls -lh --git'          # long, human sizes, git status column
 alias la='ll -a'                 # + dotfiles
 alias lt='ls --tree --level=2'   # tree, two levels; `lt --level=4` for deeper
 alias ff='clear; fastfetch'      # showcase; config in ~/.config/fastfetch
+alias sysup=sysupdate            # same panel as the bar: snapshot only when the batch needs one

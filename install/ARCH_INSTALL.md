@@ -298,8 +298,9 @@ sudo grub-mkconfig -o /boot/grub/grub.cfg
 
 Once the desktop is up, run `sudo timeshift-launcher` and set a schedule (for example daily 3, weekly 2, everything else 0). Leave "include @home" off: your home is covered by the dotfiles repo and your own backups.
 
-Pre-upgrade snapshot helper: `sysup` (snapshot, then `paru -Syu`) ships with the
-dotfiles in `~/.config/zsh/conf.d/40-functions.zsh` and is available after Phase 7.
+Upgrades: `sysup` (alias of `sysupdate`, the bar's update panel) lists what is
+pending and takes a snapshot first only when the batch has a kernel, firmware,
+NVIDIA, systemd, mesa or Hyprland-stack package. Available after Phase 7.
 Snapshots made this way are on-demand, so Timeshift never prunes them. Clean up now and then with `sudo timeshift --list` and `sudo timeshift --delete --snapshot '<name>'`.
 
 Confirm zram:
