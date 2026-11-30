@@ -1,0 +1,182 @@
+#!/usr/bin/env bash
+# ▄▀█ █▀█ █▀█ █░░ █▄█
+# █▀█ █▀▀ █▀▀ █▄▄ ░█░
+#
+# Why: put the tracked /etc files (system/common, system/hosts/<host>) on this
+# machine, one reviewed diff at a time. Nothing is written without --install
+# and a "y" per file; follow-up commands are printed, never run.
+# Usage: system/apply [--host <name>] [--dry-run|--install]
+#   --host     add system/hosts/<name> on top of system/common (e.g. z16)
+#   --dry-run  (default) show diff -u live -> repo for every file; exit 1 if any differ
+#   --install  same, then ask y/N per differing file; installs with sudo install -D
+# Repo files may start with "#:" lines (documentation); they are stripped, and
+# @USER@ is replaced with $USER, before comparing or installing.
+# Needs only bash, coreutils and diffutils.
+set -euo pipefail
+shopt -s globstar nullglob dotglob
+
+here=$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")
+mode=dry-run host=
+usage() {  # print the Usage block above (lines 8-14)
+    local -a l
+    mapfile -t -s 7 -n 7 l <"${BASH_SOURCE[0]}"
+    printf '%s\n' "${l[@]}" >&2
+    exit 2
+}
+while (($#)); do
+    case $1 in
+        --host) [[ $# -ge 2 ]] || usage; host=$2; shift 2 ;;
+        --host=*) host=${1#*=}; shift ;;
+        --dry-run) mode=dry-run; shift ;;
+        --install) mode=install; shift ;;
+        -h|--help) usage ;;
+        *) echo "apply: unknown argument: $1" >&2; usage ;;
+    esac
+done
+if ((EUID == 0)); then
+    echo "apply: run as your own user; it uses sudo per file (and \$USER fills @USER@)" >&2
+    exit 2
+fi
+layers=(common)
+if [[ -n $host ]]; then
+    [[ -d $here/hosts/$host ]] || { echo "apply: no such host: system/hosts/$host" >&2; exit 2; }
+    layers+=("hosts/$host")
+fi
+
+tmp=$(mktemp -d)
+trap 'rm -rf -- "$tmp"' EXIT
+
+# Follow-up commands, printed once at the end in this order.
+order=(
+    "sudo systemctl daemon-reload"
+    UNITS
+    "sudo mkinitcpio -P"
+    "sudo grub-mkconfig -o /boot/grub/grub.cfg"
+    "sudo udevadm control --reload   # rules apply to the next device event; reboot to be sure"
+    "sudo sysctl --system"
+    "sudo locale-gen"
+    "sudo systemctl restart systemd-journald"
+    "sudo tlp start"
+    "reboot (zram swap is set up at boot)"
+    "log out and back in (pam_env reads /etc/environment at login)"
+)
+declare -A need=()
+unit_cmds=()
+followup() {  # followup <path under etc/>
+    case $1 in
+        etc/systemd/system/*|etc/systemd/zram-generator.conf.d/*) need["${order[0]}"]=1 ;;
+    esac
+    case $1 in
+        etc/mkinitcpio.conf|etc/mkinitcpio.conf.d/*|etc/modprobe.d/*) need["${order[2]}"]=1 ;;
+        etc/default/grub|etc/default/grub.d/*) need["${order[3]}"]=1 ;;
+        etc/udev/rules.d/*) need["${order[4]}"]=1 ;;
+        etc/sysctl.d/*) need["${order[5]}"]=1 ;;
+        etc/locale.gen) need["${order[6]}"]=1 ;;
+        etc/systemd/journald.conf|etc/systemd/journald.conf.d/*) need["${order[7]}"]=1 ;;
+        etc/tlp.d/*) need["${order[8]}"]=1 ;;
+        etc/systemd/zram-generator.conf.d/*) need["${order[9]}"]=1 ;;
+        etc/environment) need["${order[10]}"]=1 ;;
+    esac
+}
+
+# render <repo file> <out>: drop the leading "#:" lines, fill @USER@.
+render() {
+    local line head=1
+    while IFS= read -r line || [[ -n $line ]]; do
+        if ((head)) && [[ $line == '#:'* ]]; then continue; fi
+        head=0
+        printf '%s\n' "${line//@USER@/$USER}"
+    done <"$1" >"$2"
+}
+
+declare -A seen=()
+same=0 differ=0 installed=0 unreadable=0
+for layer in "${layers[@]}"; do
+    for src in "$here/$layer"/etc/**; do
+        [[ -f $src && ! -L $src ]] || continue
+        rel=${src#"$here/$layer/"}          # etc/...
+        target=/$rel
+        if [[ -n ${seen[$rel]:-} ]]; then
+            echo "apply: $target is in both system/${seen[$rel]} and system/$layer" >&2
+            exit 2
+        fi
+        seen[$rel]=$layer
+        want=$(stat -c %a -- "$src")
+        out=$tmp/${rel//\//%}
+        render "$src" "$out"
+
+        if [[ -e $target && ! -r $target ]]; then
+            echo "?? $target: not readable without root; skipped"
+            unreadable=$((unreadable + 1))
+            continue
+        fi
+        have=
+        [[ -e $target ]] && have=$(stat -c %a -- "$target")
+        if [[ -f $target ]] && cmp -s -- "$out" "$target" && [[ $have == "$want" ]]; then
+            same=$((same + 1))
+            continue
+        fi
+
+        differ=$((differ + 1))
+        echo
+        echo "== $target  (system/$layer)"
+        [[ -n $have && $have != "$want" ]] && echo "   mode: live $have, repo $want"
+        if [[ -e $target ]]; then live=$target; else live=/dev/null; echo "   (not on this machine yet)"; fi
+        diff -u --label "$target (live)" --label "system/$layer/$rel" -- "$live" "$out" || true
+
+        if [[ $mode == install ]]; then
+            read -r -p "Install $target? [y/N] " ans </dev/tty || ans=
+            if [[ $ans == [yY] ]]; then
+                # Keep the first pre-Anubis copy only, so undo always reaches the original.
+                if [[ -e $target && ! -e $target.anubis-bak ]]; then
+                    sudo cp -p -- "$target" "$target.anubis-bak"
+                    echo "   backup: $target.anubis-bak"
+                fi
+                sudo install -D -m "$want" -o root -g root -- "$out" "$target"
+                installed=$((installed + 1))
+                followup "$rel"
+            fi
+        else
+            followup "$rel"
+        fi
+    done
+
+    # Unit states (symlinks), checked with readlink; commands printed only.
+    units=$here/$layer/units
+    [[ -f $units ]] || continue
+    while read -r verb unit wanted_by _ || [[ -n ${verb:-} ]]; do
+        [[ -z ${verb:-} || $verb == \#* ]] && continue
+        case $verb in
+            mask)
+                [[ $(readlink -- "/etc/systemd/system/$unit" || true) == /dev/null ]] && { same=$((same + 1)); continue; }
+                cmd="sudo systemctl mask $unit" ;;
+            enable)
+                [[ -L /etc/systemd/system/$wanted_by.wants/$unit ]] && { same=$((same + 1)); continue; }
+                cmd="sudo systemctl enable $unit" ;;
+            *) echo "apply: $units: unknown verb '$verb'" >&2; exit 2 ;;
+        esac
+        differ=$((differ + 1))
+        echo
+        echo "== unit $unit: not ${verb%e}ed  (system/$layer/units)"
+        unit_cmds+=("$cmd")
+    done <"$units"
+done
+
+echo
+echo "apply ($mode, layers: ${layers[*]}): $same identical, $differ differ$(
+    [[ $mode == install ]] && echo ", $installed installed")$(
+    ((unreadable)) && echo ", $unreadable unreadable")"
+
+if ((${#need[@]} + ${#unit_cmds[@]})); then
+    if [[ $mode == install ]]; then echo "Now run (not run for you):"; else echo "After installing, run:"; fi
+    for c in "${order[@]}"; do
+        if [[ $c == UNITS ]]; then
+            ((${#unit_cmds[@]})) && printf '  %s\n' "${unit_cmds[@]}"
+        elif [[ -n ${need[$c]:-} ]]; then
+            printf '  %s\n' "$c"
+        fi
+    done
+fi
+
+[[ $mode == dry-run ]] && ((differ + unreadable)) && exit 1
+exit 0
