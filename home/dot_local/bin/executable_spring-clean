@@ -68,6 +68,7 @@ for c in paru paccache pacdiff pacreport; do command -v "$c" >/dev/null || missi
 
 mkdir -p "$STATE"
 LOG="$STATE/$(date +%F_%H-%M-%S).log"
+exec 3>&1 4>&2                  # the real terminal, for nvim -d (pacdiff) below
 exec > >(tee -a "$LOG") 2>&1
 ls -1t "$STATE"/*.log 2>/dev/null | tail -n +$((LOG_KEEP + 1)) | xargs -r rm --
 
@@ -99,7 +100,9 @@ mapfile -t PACNEW < <(pacdiff -o 2>/dev/null)
 if ((${#PACNEW[@]})); then
   printf '    %s\n' "${PACNEW[@]}"
   if confirm "Merge them now with nvim -d (pacdiff)?"; then
-    sudo DIFFPROG='nvim -d' pacdiff
+    # On the terminal, not through tee: nvim needs a tty (B10). Not logged.
+    note "pacdiff runs on the terminal; its session is not in the log."
+    sudo DIFFPROG='nvim -d' pacdiff </dev/tty >&3 2>&4
     note "Then commit /etc: sudo etckeeper commit \"pacdiff merge\""
   fi
 else
