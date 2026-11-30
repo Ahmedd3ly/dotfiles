@@ -14,7 +14,7 @@ system/apply --host z16 --install  # ask y/N per differing file, sudo install -D
   `apply` strips them, and replaces `@USER@` with `$USER`, before it compares or installs.
 - `apply` never runs a follow-up command; it prints the ones the installed files need, once, at the end.
   It keeps the first original as `<file>.anubis-bak`, so undo is `sudo mv <file>.anubis-bak <file>`.
-- `hosts/<name>/units` lists unit states (`enable`, `mask`), which are symlinks in /etc: checked, never changed.
+- `common/units` and `hosts/<name>/units` list unit states (`enable`, `mask`), which are symlinks in /etc: checked, never changed.
 - Exit status: 0 nothing differs, 1 something differs (dry run), 2 usage error.
 
 ## Files
@@ -39,6 +39,7 @@ system/apply --host z16 --install  # ask y/N per differing file, sudo install -D
 | `udev/rules.d/90-battery-brightness.rules` | z16 | cap the backlight at 40 % on unplug | `udevadm control --reload` |
 | `udev/rules.d/90-touchscreen-off.rules` | z16 | deauthorize the unused ELAN touchscreen | `udevadm control --reload`, reboot |
 | `modprobe.d/spd5118.conf` | z16 | blacklist spd5118 (resume fails with -6) | `mkinitcpio -P` |
+| unit: `fstrim.timer` enabled | common | weekly TRIM where online discard is off (D7) | `systemctl enable fstrim.timer` (runs from next boot; `start` for now) |
 | unit: `gpu-off.service` enabled | z16 | link in `sysinit.target.wants/` | `systemctl enable gpu-off.service` |
 | unit: `systemd-rfkill.service`, `.socket` masked | z16 | asked for by TLP's radio switching | `systemctl mask …` |
 

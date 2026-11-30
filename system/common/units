@@ -1,0 +1,8 @@
+#: system/common/units: systemd unit states every machine needs, as symlinks in /etc.
+#: Why: links can't be installed as files; system/apply checks each one with
+#: readlink and prints the systemctl command when it is missing (never runs it).
+#: Format: "enable <unit> <WantedBy target>" or "mask <unit>". "#" starts a comment.
+
+# Weekly TRIM for filesystems without online discard (ext4 /games on the Z16);
+# skips devices that don't support it (D7).
+enable fstrim.timer timers.target
