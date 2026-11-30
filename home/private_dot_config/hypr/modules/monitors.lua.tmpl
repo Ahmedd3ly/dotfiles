@@ -1,0 +1,2 @@
+{{- /* Why: outputs differ per machine; the body is .chezmoitemplates/hypr/monitors-<hardware>.lua. */ -}}
+{{ includeTemplate (printf "hypr/monitors-%s.lua" .hardware) . }}
