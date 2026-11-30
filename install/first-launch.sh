@@ -64,7 +64,6 @@ backup "$HOME/.config/uwsm/env-hyprland"
 cat > "$HOME/.config/uwsm/env" <<'EOF'
 # Toolkits on Wayland
 export QT_QPA_PLATFORM="wayland;xcb"
-export QT_QPA_PLATFORMTHEME=qt6ct
 export QT_WAYLAND_DISABLE_WINDOWDECORATION=1
 export GDK_BACKEND="wayland,x11,*"
 export ELECTRON_OZONE_PLATFORM_HINT=auto
