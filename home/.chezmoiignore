@@ -1,4 +1,3 @@
-.config/zsh/.zcompdump*
 **/*.bak
 
 # Runtime state written by scripts (not config)

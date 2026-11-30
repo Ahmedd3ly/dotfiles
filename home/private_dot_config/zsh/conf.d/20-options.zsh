@@ -5,4 +5,6 @@ HISTSIZE=10000
 SAVEHIST=10000
 setopt hist_ignore_dups share_history
 setopt interactive_comments
-autoload -Uz compinit && compinit
+# Completion cache in XDG cache, not ~/.config/zsh/.zcompdump (R5).
+[[ -d ${XDG_CACHE_HOME:-$HOME/.cache}/zsh ]] || mkdir -p -- ${XDG_CACHE_HOME:-$HOME/.cache}/zsh
+autoload -Uz compinit && compinit -d "${XDG_CACHE_HOME:-$HOME/.cache}/zsh/zcompdump"
