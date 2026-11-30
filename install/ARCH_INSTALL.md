@@ -23,7 +23,7 @@ What comes after (GRUB theme, autologin, watchdogs, AI agent, app themes) is in
 
 - Back up what you need. Everything on `nvme0n1` is destroyed.
 - Secure Boot off in the firmware for the install (the ISO and the new GRUB aren't signed by your keys yet). It is turned back on afterwards with your own keys: RUNBOOK.md, "Secure Boot".
-- The dotfiles repo ([github.com/Ahmedd3ly/dotfiles](https://github.com/Ahmedd3ly/dotfiles)) is fetched in Phase 5; it holds `pkg_minimal.lst`.
+- The dotfiles repo ([github.com/Ahmedd3ly/dotfiles](https://github.com/Ahmedd3ly/dotfiles)) is fetched in Phase 5; it holds the package lists (`packages/`).
 
 ## Phase 1: Live ISO (network and clock)
 
@@ -94,13 +94,17 @@ findmnt -R /mnt
 ## Phase 3: Install the base, generate fstab
 
 ```
-pacstrap -K /mnt base base-devel linux linux-firmware intel-ucode sof-firmware btrfs-progs grub grub-btrfs inotify-tools efibootmgr networkmanager sudo reflector neovim zsh git man-db man-pages pacman-contrib zram-generator cronie
+R=https://raw.githubusercontent.com/Ahmedd3ly/dotfiles/main/packages
+CPU=intel   # amd on an AMD CPU
+curl -fsSL $R/base.lst $R/hw/cpu-$CPU.lst | awk '!/^[[:space:]]*#/ && NF {print $1}' > /root/pacstrap.lst
+cat /root/pacstrap.lst   # 18 names: base.lst (17) + the microcode
+pacstrap -K /mnt $(cat /root/pacstrap.lst)
 genfstab -U /mnt >> /mnt/etc/fstab
 sed -i -e 's/subvolid=[0-9]*,//' -e 's/fmask=0022,dmask=0022/fmask=0077,dmask=0077/' /mnt/etc/fstab
 cat /mnt/etc/fstab
 ```
 
-Check: no `subvolid=` left, six Btrfs lines with identical options, and `/efi` as vfat, and /games as ext4. `linux-headers` is left out; add it only if you ever use DKMS. NVIDIA comes later from `pkg_minimal.lst`.
+Check: no `subvolid=` left, six Btrfs lines with identical options, and `/efi` as vfat, and /games as ext4. `linux-headers` is left out; add it only if you ever use DKMS. The pacstrap set is `packages/base.lst` + `hw/cpu-<vendor>.lst` (sudo comes with base-devel). GPU drivers, sof-firmware and man pages come in Phase 5 from the profile's lists.
 
 ## Phase 4: Configure inside the chroot
 
@@ -227,16 +231,45 @@ git clone https://aur.archlinux.org/paru-bin.git
 cd paru-bin && makepkg -si && cd .. && rm -rf paru-bin
 ```
 
-Fetch the dotfiles (clone only; nothing is applied until Phase 7), then install every
-package from `pkg_minimal.lst`:
+Fetch the dotfiles (clone only; nothing is applied until Phase 7). `chezmoi init` asks
+the host profile (hardware overlay, GPU, CPU, laptop, dev, gaming, Odoo); CPU and
+laptop default to what it detects. The answers pick the package lists
+(packages/README.md), so install after init:
 
 ```
 sudo pacman -S --needed chezmoi
 chezmoi init https://github.com/Ahmedd3ly/dotfiles.git
-awk '!/^[[:space:]]*#/ && NF {print $1}' ~/.local/share/chezmoi/packages/pkg_minimal.lst | paru -S --needed -
+~/.local/share/chezmoi/packages/lists     # which lists this profile gets
+~/.local/share/chezmoi/packages/lists | xargs cat | awk '!/^[[:space:]]*#/ && NF {print $1}' | paru -S --needed -
 ```
 
-Read the inline comments in the list: a few packages need a follow-up (`tlp`, `tlp-pd`).
+The same per profile, without the questions (each `init` line rehearsed with
+`--promptDefaults`; dev and gaming default to yes, Odoo to no):
+
+```
+# MSI Creator Z16: 121 packages (hardware=z16 gpu=hybrid-intel-nvidia cpu=intel laptop=true dev=true gaming=true work_odoo=true)
+chezmoi init --promptDefaults --promptChoice 'Hardware overlay=z16' --promptChoice 'GPU=hybrid-intel-nvidia' --promptBool 'Laptop=true' --promptBool 'Odoo work setup=true' https://github.com/Ahmedd3ly/dotfiles.git
+cd ~/.local/share/chezmoi/packages && cat base.lst core.lst desktop.lst hw/cpu-intel.lst hw/intel.lst hw/nvidia.lst hw/hybrid-intel-nvidia.lst hw/laptop.lst dev.lst work_odoo.lst gaming.lst hw/intel.gaming.lst hw/nvidia.gaming.lst | awk '!/^[[:space:]]*#/ && NF {print $1}' | paru -S --needed -
+
+# Intel desktop: 111 packages (hardware=generic gpu=intel cpu=intel laptop=false dev=true gaming=true work_odoo=false)
+chezmoi init --promptDefaults --promptChoice 'GPU=intel' --promptBool 'Laptop=false' https://github.com/Ahmedd3ly/dotfiles.git
+cd ~/.local/share/chezmoi/packages && cat base.lst core.lst desktop.lst hw/cpu-intel.lst hw/intel.lst dev.lst gaming.lst hw/intel.gaming.lst | awk '!/^[[:space:]]*#/ && NF {print $1}' | paru -S --needed -
+
+# AMD desktop: 110 packages (hardware=generic gpu=amd cpu=amd laptop=false dev=true gaming=true work_odoo=false)
+chezmoi init --promptDefaults --promptChoice 'GPU=amd' --promptChoice 'CPU vendor=amd' --promptBool 'Laptop=false' https://github.com/Ahmedd3ly/dotfiles.git
+cd ~/.local/share/chezmoi/packages && cat base.lst core.lst desktop.lst hw/cpu-amd.lst hw/amd.lst dev.lst gaming.lst hw/amd.gaming.lst | awk '!/^[[:space:]]*#/ && NF {print $1}' | paru -S --needed -
+
+# NVIDIA desktop (Turing+): 109 packages (hardware=generic gpu=nvidia cpu=intel laptop=false dev=true gaming=true work_odoo=false)
+chezmoi init --promptDefaults --promptChoice 'GPU=nvidia' --promptBool 'Laptop=false' https://github.com/Ahmedd3ly/dotfiles.git
+cd ~/.local/share/chezmoi/packages && cat base.lst core.lst desktop.lst hw/cpu-intel.lst hw/nvidia.lst dev.lst gaming.lst hw/nvidia.gaming.lst | awk '!/^[[:space:]]*#/ && NF {print $1}' | paru -S --needed -
+
+# Intel + NVIDIA laptop: 118 packages (hardware=generic gpu=hybrid-intel-nvidia cpu=intel laptop=true dev=true gaming=true work_odoo=false)
+chezmoi init --promptDefaults --promptChoice 'GPU=hybrid-intel-nvidia' --promptBool 'Laptop=true' https://github.com/Ahmedd3ly/dotfiles.git
+cd ~/.local/share/chezmoi/packages && cat base.lst core.lst desktop.lst hw/cpu-intel.lst hw/intel.lst hw/nvidia.lst hw/hybrid-intel-nvidia.lst hw/laptop.lst dev.lst gaming.lst hw/intel.gaming.lst hw/nvidia.gaming.lst | awk '!/^[[:space:]]*#/ && NF {print $1}' | paru -S --needed -
+```
+
+Change an answer later with `chezmoi init --prompt` (a plain re-init keeps the old answers).
+Laptops: `hw/laptop.lst` ends with the follow-up `sudo systemctl enable --now tlp.service tlp-pd.service`.
 
 Reboot afterwards so the NVIDIA modules and rebuilt initramfs take effect.
 
@@ -313,7 +346,7 @@ mkdir /games/SteamLibrary
 
 Then add `/games/SteamLibrary` in Steam under Settings, Storage.
 
-Track `/etc` changes locally (etckeeper comes from `pkg_minimal.lst`). Never push this
+Track `/etc` changes locally (etckeeper comes from `packages/core.lst`). Never push this
 repo, since `/etc` can contain secrets.
 
 ```
