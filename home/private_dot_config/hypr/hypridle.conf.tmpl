@@ -12,6 +12,7 @@ general {
     after_sleep_cmd  = hyprctl dispatch 'hl.dsp.dpms({ action = "enable" })'
 }
 
+{{ if .laptop -}}
 # 5 min: dim the laptop panel to 10%, never brighten it (external monitor has
 # no backlight control here). Always save, so on-resume restores the current
 # level. No $ in commands: hyprlang reads it as a variable.
@@ -21,6 +22,7 @@ listener {
     on-resume  = brightnessctl -r
 }
 
+{{ end -}}
 # 10 min: lock
 listener {
     timeout    = 600
