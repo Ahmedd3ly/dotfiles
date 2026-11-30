@@ -71,8 +71,8 @@
   "group/leaf-inverse": {
     "orientation": "inherit",
     "modules": [
-      "temperature#cpu",
-      "temperature#gpu"
+      "temperature#cpu"{{ if eq .hardware "z16" }},
+      "temperature#gpu"{{ end }}
     ]
   },
   "group/pill#right1": {
@@ -92,10 +92,12 @@
     "modules": [
       "privacy",
       "group/volumecontrol",
+{{- if .laptop }}
       "power-profiles-daemon",
+{{- end }}
       "custom/updates",
-      "network",
-      "battery"
+      "network"{{ if .laptop }},
+      "battery"{{ end }}
     ]
   },
   "group/pill#right3": {
