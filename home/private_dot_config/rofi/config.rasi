@@ -1,11 +1,10 @@
 // █▀█ █▀█ █▀▀ █
 // █▀▄ █▄█ █▀░ █
 //
-// Why: global rofi settings. Plain `rofi -dmenu` calls (clipboard, emoji,
-// rofi-style) get clipboard.rasi; keyhint and anim-pick pass menu.rasi,
-// the power menu powermenu.rasi; the launcher, window switcher
-// and file browser are started by rofi-launch with the layout chosen in
-// rofi-style (SUPER+Shift+A).
+// Why: global rofi settings. Plain `rofi -dmenu` calls (clipboard, emoji)
+// get clipboard.rasi; keyhint and anim-pick pass menu.rasi, the power menu
+// powermenu.rasi; rofi-launch starts the launcher, window switcher and file
+// browser with fixed layouts (styles/style_9, _2, _3).
 
 configuration {
     font:                 "JetBrainsMono Nerd Font 10";

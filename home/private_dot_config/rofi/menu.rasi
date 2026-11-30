@@ -5,7 +5,7 @@
 // it with -theme. Short-row menus use the default, clipboard.rasi.
 // Ported from HyDE (GPL-3.0): https://github.com/HyDE-Project/HyDE/tree/master/Configs/.local/share/hyde/rofi/themes/clipboard.rasi
 // Changes: wallpaper crops from ~/.cache/wall (wall-cache), look from
-// theme.rasi, the full-width wallpaper banner from style_10 instead of
+// theme.rasi, the full-width wallpaper banner from HyDE's style_10 instead of
 // the blur strip + thumbnail, and 33em wide so keyhint's longest row
 // (~66 chars) fits; anything longer is cut with … on purpose.
 /**
@@ -50,7 +50,7 @@ mainbox {
 
 
 // Inputs //
-// Banner from style_10: the wallpaper crop across the full width, search
+// Banner from HyDE's style_10: the wallpaper crop across the full width, search
 // pill floating on it (style_10 hides the entry; a dmenu needs it).
 inputbar {
     enabled:                     true;

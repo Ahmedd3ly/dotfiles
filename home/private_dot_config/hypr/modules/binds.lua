@@ -72,7 +72,6 @@ local function menu(cmd)
 end
 bind(M("A"), exec("rofi-launch launcher"), "[Menu] app launcher")
 bind(M("Tab"), exec("rofi-launch window"), "[Menu] window switcher")
-bind(M("SHIFT + R"), exec("rofi-style"), "[Menu] rofi layout per menu")
 bind(M("SHIFT + D"), exec("rofi-launch files"), "[Menu] file browser")
 bind(M("SHIFT + T"), menu("theme-pick"), "[Menu] theme picker")
 bind(M("SHIFT + W"), menu("wall-pick"), "[Menu] wallpaper picker")

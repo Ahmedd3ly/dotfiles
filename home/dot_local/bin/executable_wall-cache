@@ -7,7 +7,7 @@
 # wallpaper, so the subject (e.g. the boat) stays in frame.
 #   thmb.png  1000x1000 centre crop   (large panels)
 #   sqre.png   500x500  centre crop   (square panels, launcher style_9)
-#   quad.png   sqre with HyDE's slanted right edge (style_11, menus)
+#   quad.png   sqre with HyDE's slanted right edge (clipboard menu)
 #   blur.png   10% size, blurred      (backgrounds; rofi scales it up)
 # Source: $XDG_CACHE_HOME/wall/current (a link to the wallpaper), or argv[1].
 # --menu DIR: print rofi dmenu rows for wall-pick instead: one row per image

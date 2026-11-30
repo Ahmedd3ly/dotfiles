@@ -2,7 +2,7 @@
 // █▄▄ █▄▄ █ █▀▀ █▄█ █▄█ █▀█ █▀▄ █▄▀
 //
 // Why: the default theme (config.rasi) for short-row `rofi -dmenu` menus:
-// clipboard, emoji, rofi-style. Kept as HyDE ships it (23em, blur strip +
+// clipboard, emoji. Kept as HyDE ships it (23em, blur strip +
 // thumbnail). Long-row menus (keyhint, anim-pick) use menu.rasi instead.
 // Ported from HyDE (GPL-3.0): https://github.com/HyDE-Project/HyDE/tree/master/Configs/.local/share/hyde/rofi/themes/clipboard.rasi
 /**
