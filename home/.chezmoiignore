@@ -26,3 +26,19 @@
 .ssh/id_*
 .ssh/known_hosts*
 .ssh/authorized_keys
+
+# Host profile (chezmoi data, see .chezmoi.toml.tmpl): skip what this machine
+# does not use. Nothing here applies on the Z16 (laptop, dev, work_odoo).
+{{ if not .laptop -}}
+.local/bin/battery-notify
+.config/systemd/user/battery-notify.*
+{{ end -}}
+{{ if not .work_odoo -}}
+.config/odoo
+.config/odoo/**
+.config/zsh/conf.d/45-odoo.zsh
+.config/nvim/lua/plugins/lang-odoo.lua
+{{ end -}}
+{{ if not .dev -}}
+.config/nvim/lua/plugins/lang-dotnet.lua
+{{ end -}}
