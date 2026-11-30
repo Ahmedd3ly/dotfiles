@@ -58,5 +58,6 @@ while IFS= read -r row; do
     seen="$state/seen/$(printf '%s' "$exe" | md5sum | cut -c1-16)"
     if [[ -e $seen ]] && (( $(date +%s) - $(stat -c %Y "$seen") < 600 )); then continue; fi
     touch "$seen"
-    systemd-run --user --collect --quiet --unit="crash-prompt-$pid" -- "$0" --prompt "$pid" "$exe" "$sig"
+    # $t (µs) keeps the name unique: PIDs are reused, and a clash killed the loop.
+    systemd-run --user --collect --quiet --unit="crash-prompt-$pid-$t" -- "$0" --prompt "$pid" "$exe" "$sig"
 done <<<"$rows"
