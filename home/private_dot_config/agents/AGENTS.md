@@ -27,8 +27,8 @@ Ahmed is a software engineer (.NET, Python, Odoo): explain the why, skip basics.
   deployed copy. /etc is tracked by etckeeper (local): commit after changes.
 - Generated colour files (matugen outputs: accents.*, colors.*) are never
   edited by hand; change ~/.config/matugen/templates instead.
-- Packages: `packages/pkg_minimal.lst` in the repo is the curated list. Official repos
-  over AUR; every AUR package needs a one-line justification there.
+- Packages: `packages/*.lst` in the repo (one list per profile part; packages/README.md).
+  Official repos over AUR; every AUR line says why no official package fits.
 - Manual system steps (GRUB theme, autologin, watchdogs...) are in docs/RUNBOOK.md.
 
 ## Conventions
