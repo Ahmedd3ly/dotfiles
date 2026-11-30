@@ -18,6 +18,7 @@ tlp                         # laptop power (then: sudo systemctl enable --now tl
 tlp-pd                      # TLP profiles over the power-profiles-daemon D-Bus API (bar switcher; sudo systemctl enable --now tlp-pd)
 sof-firmware                # Intel audio DSP firmware: no speakers/mic on this laptop without it
 chezmoi                     # this repo
+openssh                     # ssh-agent.service (enabled by run_onchange_after_enable-user-units.sh), ~/.ssh/config, git over SSH; today only pulled in by gvfs -> gcr-4
 pacutils                    # pacreport: unowned files and package audit (RUNBOOK.md, "Package audit")
 etckeeper                   # /etc under git (local only)
 sbctl                       # Secure Boot: own keys + Microsoft's, signs GRUB and the kernel (RUNBOOK.md, "Secure Boot")
