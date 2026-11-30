@@ -15,6 +15,7 @@
     "format-icons": { "critical": "\uf421", "high": "\udb81\udcc5", "medium": "\udb83\udf85", "low": "\udb83\udf86" },
     "tooltip-format": "Memory {percentage}%  ·  {used:0.2f} / {total:0.2f} GiB\nSwap {swapUsed:0.2f} / {swapTotal:0.2f} GiB"
   },
+{{- if eq .hardware "z16" }}
   // SEN4 (thermal_zone2): read 49 °C next to the CPU's 62 °C in the HyDE-era
   // bar, which is where its GPU reading came from. ACPI sensor, so reading
   // it never wakes the NVIDIA GPU. Unverified as *the* GPU sensor: compare
@@ -28,10 +29,16 @@
     "format-critical": "<span foreground='#f38ba8'> {temperatureC}°C</span>",
     "tooltip-format": "GPU area (SEN4) {temperatureC}°C"
   },
+{{- end }}
+{{- if eq .cpu "intel" }}
   // coretemp's hwmon number changes between boots; this path does not.
   "temperature#cpu": {
     "hwmon-path-abs": "/sys/devices/platform/coretemp.0/hwmon",
     "input-filename": "temp1_input",
+{{- else }}
+  // No CPU-specific sensor path here: waybar reads its default thermal zone.
+  "temperature#cpu": {
+{{- end }}
     "warning-threshold": 70,  // HyDE's CPU thresholds: orange from 70, red from 85
     "critical-threshold": 85,
     "format": " {temperatureC}°C",
