@@ -62,7 +62,7 @@
 | Step | Where |
 |---|---|
 | 1. Bare metal → Arch with Btrfs, zram and Timeshift | [**ARCH_INSTALL.md**](install/ARCH_INSTALL.md) |
-| 2. Packages and dotfiles | ARCH_INSTALL.md, Phases 5 and 7 (`pkg_minimal.lst`, `chezmoi apply`) |
+| 2. Packages and dotfiles | ARCH_INSTALL.md, Phases 5 and 7 (`packages/lists`, `chezmoi apply`) |
 | 3. GRUB theme, autologin, AI agent, app themes | [**RUNBOOK.md**](docs/RUNBOOK.md) |
 
 > Made for one laptop (MSI Creator Z16, Intel + NVIDIA) and one monitor (Samsung G5).
