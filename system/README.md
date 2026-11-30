@@ -32,7 +32,8 @@ system/apply --host z16 --install  # ask y/N per differing file, sudo install -D
 | `systemd/journald.conf.d/10-anubis.conf` | common | journal capped at 200M (stock journald.conf untouched) | `systemctl restart systemd-journald` |
 | `xdg/reflector/reflector.conf` | common | reflector: 20 latest HTTPS mirrors by rate | – |
 | `ssh/ssh_known_hosts` | common | github.com host keys (checked against api.github.com/meta, 2026-11-30) | – |
-| `mkinitcpio.conf.d/10-custom.conf` | z16 | `MODULES=(i915)`, systemd HOOKS with grub-btrfs-overlayfs | `mkinitcpio -P` |
+| `mkinitcpio.conf.d/10-anubis.conf` | common | systemd HOOKS with grub-btrfs-overlayfs, no fsck | `mkinitcpio -P` |
+| `mkinitcpio.conf.d/20-z16.conf` | z16 | `MODULES=(i915)`: early KMS on the iGPU | `mkinitcpio -P` |
 | `default/grub` | z16 | GRUB timeout, theme, gfxmode, kernel line | `grub-mkconfig -o /boot/grub/grub.cfg` |
 | `systemd/system/gpu-off.service` | z16 | remove the RTX 4070 from PCI on battery boots | `systemctl daemon-reload`, `systemctl enable gpu-off.service` |
 | `tlp.d/10-z16.conf` | z16 | TLP profiles, EPP, turbo caps, dGPU runtime PM | `tlp start` |
@@ -43,8 +44,8 @@ system/apply --host z16 --install  # ask y/N per differing file, sudo install -D
 | unit: `gpu-off.service` enabled | z16 | link in `sysinit.target.wants/` | `systemctl enable gpu-off.service` |
 | unit: `systemd-rfkill.service`, `.socket` masked | z16 | asked for by TLP's radio switching | `systemctl mask …` |
 
-`default/grub` and `mkinitcpio.conf.d/10-custom.conf` are host files for now because they mix
-common and Z16 values; they are split into common and host drop-ins in a later commit.
+`default/grub` is a host file for now because it mixes common and Z16 values; it is split into
+common and host drop-ins in a later commit.
 
 ## Stays local (not tracked)
 
