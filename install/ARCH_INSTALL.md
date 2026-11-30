@@ -4,7 +4,7 @@
 
 From a blank disk to a booting Arch system with snapshots, then the dotfiles on top.
 What comes after (GRUB theme, autologin, watchdogs, AI agent, app themes) is in
-[RUNBOOK.md](RUNBOOK.md); the showcase is in [README.md](README.md).
+[RUNBOOK.md](../docs/RUNBOOK.md); the showcase is in [README.md](../README.md).
 
 ## Decisions
 
@@ -233,7 +233,7 @@ package from `pkg_minimal.lst`:
 ```
 sudo pacman -S --needed chezmoi
 chezmoi init https://github.com/Ahmedd3ly/dotfiles.git
-awk '!/^[[:space:]]*#/ && NF {print $1}' ~/.local/share/chezmoi/pkg_minimal.lst | paru -S --needed -
+awk '!/^[[:space:]]*#/ && NF {print $1}' ~/.local/share/chezmoi/packages/pkg_minimal.lst | paru -S --needed -
 ```
 
 Read the inline comments in the list: a few packages need a follow-up (`tlp`, `tlp-pd`).
@@ -283,7 +283,7 @@ because card numbers swap between boots. Run it before applying the dotfiles; th
 env files it also writes are then replaced by the tracked versions, on purpose.
 
 ```
-~/.local/share/chezmoi/first-launch.sh --primary intel
+~/.local/share/chezmoi/install/first-launch.sh --primary intel
 ```
 
 Apply the dotfiles. Review first: `chezmoi diff` shows every file it will write.
@@ -321,7 +321,7 @@ sudo etckeeper init
 sudo etckeeper commit 'baseline'
 ```
 
-Next: [RUNBOOK.md](RUNBOOK.md) for the GRUB theme, autologin, watchdogs and the AI agent.
+Next: [RUNBOOK.md](../docs/RUNBOOK.md) for the GRUB theme, autologin, watchdogs and the AI agent.
 Take a Timeshift snapshot after each step.
 
 When you set up the Photoshop VM later: `sudo pacman -S qemu-desktop libvirt virt-manager`. The images directory is already no-CoW and out of snapshots.

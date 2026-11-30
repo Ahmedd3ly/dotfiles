@@ -2,7 +2,7 @@
 # pkg_minimal.lst: every package installed on purpose, one line each with why.
 # Single source of truth for a rebuild (the old pkglist-*.txt dumps are gone).
 # Install (paru handles repo + AUR):
-#   awk '!/^[[:space:]]*#/ && NF {print $1}' ~/.local/share/chezmoi/pkg_minimal.lst | paru -S --needed -
+#   awk '!/^[[:space:]]*#/ && NF {print $1}' ~/.local/share/chezmoi/packages/pkg_minimal.lst | paru -S --needed -
 # Already installed by pacstrap during the Arch install, so NOT repeated here:
 #   base base-devel linux linux-firmware intel-ucode sudo btrfs-progs grub
 #   grub-btrfs inotify-tools efibootmgr networkmanager zram-generator

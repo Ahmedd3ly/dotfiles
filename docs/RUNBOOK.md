@@ -209,7 +209,7 @@ coredump and Trash cleanup, asking before each destructive step. The
 manual commands stay here for when the script isn't available.
 
 ```bash
-L=~/.local/share/chezmoi/pkg_minimal.lst
+L=~/.local/share/chezmoi/packages/pkg_minimal.lst
 awk '!/^[[:space:]]*#/ && NF {print $1}' "$L" | sort -u > /tmp/listed
 pacman -Qqe | sort -u > /tmp/inst
 echo "listed, not installed:"; comm -23 /tmp/listed /tmp/inst

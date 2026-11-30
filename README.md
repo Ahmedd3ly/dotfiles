@@ -61,9 +61,9 @@
 
 | Step | Where |
 |---|---|
-| 1. Bare metal → Arch with Btrfs, zram and Timeshift | [**ARCH_INSTALL.md**](ARCH_INSTALL.md) |
+| 1. Bare metal → Arch with Btrfs, zram and Timeshift | [**ARCH_INSTALL.md**](install/ARCH_INSTALL.md) |
 | 2. Packages and dotfiles | ARCH_INSTALL.md, Phases 5 and 7 (`pkg_minimal.lst`, `chezmoi apply`) |
-| 3. GRUB theme, autologin, AI agent, app themes | [**RUNBOOK.md**](RUNBOOK.md) |
+| 3. GRUB theme, autologin, AI agent, app themes | [**RUNBOOK.md**](docs/RUNBOOK.md) |
 
 > Made for one laptop (MSI Creator Z16, Intel + NVIDIA) and one monitor (Samsung G5).
 > Borrow freely, but expect to adapt `monitors.lua` and the GPU setup.
@@ -90,7 +90,7 @@
 Hyprland (Lua config) · uwsm · hyprlock · hypridle · hyprsunset · waybar · rofi · mako ·
 awww · matugen · kitty · zsh · starship · fastfetch · Thunar · Firefox · chezmoi ·
 etckeeper · Timeshift · Claude Code (behind an engine-neutral `ai` wrapper).
-Every package and why it's here: [`pkg_minimal.lst`](pkg_minimal.lst).
+Every package and why it's here: [`pkg_minimal.lst`](packages/pkg_minimal.lst).
 
 </details>
 
