@@ -10,8 +10,9 @@
 #   quad.png   sqre with HyDE's slanted right edge (style_11, menus)
 #   blur.png   10% size, blurred      (backgrounds; rofi scales it up)
 # Source: $XDG_CACHE_HOME/wall/current (a link to the wallpaper), or argv[1].
-# --menu DIR: print rofi dmenu rows for wall-pick instead: one row per theme
-# folder or image in DIR, each with a 400x400 centre-crop thumbnail from
+# --menu DIR: print rofi dmenu rows for wall-pick instead: one row per image
+# in DIR (not subfolders: wall-pick resolves files only), each with a
+# 400x400 centre-crop thumbnail from
 # $XDG_CACHE_HOME/wall/thumbs (made only when missing or older than the image).
 # --themes: rows for theme-pick instead: 'id<TAB>name', one per
 # ~/.config/themes/<id>/palette.json, thumbnail = the theme's last wallpaper
@@ -45,13 +46,8 @@ def thumb(path: Path) -> Path:
 
 
 def menu(root: Path) -> None:
-    """rofi rows: 'name\\0icon\\x1fthumb'. Folders first (icon = first image)."""
-    images = lambda d: sorted(f for f in d.iterdir() if f.suffix.lower() in EXTS)
-    for d in sorted(x for x in root.iterdir() if x.is_dir()):
-        first = images(d)
-        if first:
-            print(f"{d.name}\0icon\x1f{thumb(first[0])}")
-    for f in images(root):
+    """rofi rows: 'name\\0icon\\x1fthumb', one per image in root."""
+    for f in sorted(f for f in root.iterdir() if f.is_file() and f.suffix.lower() in EXTS):
         print(f"{f.stem}\0icon\x1f{thumb(f)}")
 
 
