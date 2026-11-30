@@ -1,0 +1,30 @@
+{{- /* ── chezmoi config (host profile) ──────────────────────────────────────
+       Why: one profile per machine, asked once by `chezmoi init`; every
+       machine-specific file reads these keys, nothing else does.
+       Detection only sets a default (cpu, laptop); the prompt still asks.
+       z16 overlay = MSI Creator Z16: needs gpu=hybrid-intel-nvidia, laptop. */ -}}
+{{- $cpuDefault := "amd" -}}
+{{- if include "/proc/cpuinfo" | contains "GenuineIntel" }}{{ $cpuDefault = "intel" }}{{ end -}}
+{{- $lapDefault := gt (len (glob "/sys/class/power_supply/BAT*")) 0 -}}
+{{- $hardware := promptChoiceOnce . "hardware" "Hardware overlay" (list "generic" "z16") "generic" -}}
+{{- $gpu      := promptChoiceOnce . "gpu" "GPU" (list "intel" "amd" "nvidia" "hybrid-intel-nvidia") "intel" -}}
+{{- $cpu      := promptChoiceOnce . "cpu" "CPU vendor" (list "intel" "amd") $cpuDefault -}}
+{{- $laptop   := promptBoolOnce   . "laptop" "Laptop" $lapDefault -}}
+{{- $dev      := promptBoolOnce   . "dev" "Dev tools (.NET, Python, Node)" true -}}
+{{- $gaming   := promptBoolOnce   . "gaming" "Gaming (Steam, Heroic)" true -}}
+{{- $odoo     := promptBoolOnce   . "work_odoo" "Odoo work setup" false -}}
+{{- if and (eq $hardware "z16") (or (ne $gpu "hybrid-intel-nvidia") (not $laptop)) -}}
+{{-   fail "hardware=z16 needs gpu=hybrid-intel-nvidia and laptop=true" -}}
+{{- end -}}
+[data]
+    hardware = {{ $hardware | quote }}
+    gpu = {{ $gpu | quote }}
+    cpu = {{ $cpu | quote }}
+    laptop = {{ $laptop }}
+    dev = {{ $dev }}
+    gaming = {{ $gaming }}
+    work_odoo = {{ $odoo }}
+
+[merge]
+    command = "nvim"
+    args = ["-d", "{{ "{{ .Destination }}" }}", "{{ "{{ .Source }}" }}", "{{ "{{ .Target }}" }}"]
