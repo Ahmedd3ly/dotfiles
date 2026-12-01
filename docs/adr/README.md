@@ -69,3 +69,4 @@ Why: records <the decision in one line>.
 | [0021](0021-odoo-dotnet-neovim.md) | The Odoo and .NET Neovim setup is in the repo; Odoo lives in `~/Projects/odoo` | accepted, 2026-11-29 |
 | [0022](0022-dotnet-kept.md) | .NET stays, and its environment lines with it | accepted, as built |
 | [0023](0023-qt6ct-dropped.md) | qt6ct dropped | accepted, 2026-11-29 |
+| [0024](0024-vm-rehearsal-later.md) | VM rehearsal: a checklist now, the run later | accepted, 2026-11-29 |
