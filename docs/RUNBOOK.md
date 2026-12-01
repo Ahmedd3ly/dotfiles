@@ -1,352 +1,346 @@
+<!--
+█▀█ █░█ █▄░█ █▄▄ █▀█ █▀█ █▄▀
+█▀▄ █▄█ █░▀█ █▄█ █▄█ █▄█ █░█
+
+Why: the pilot for a running Anubis machine. Read it in order on a fresh
+install, then return to a section when you operate it or when something breaks.
+Every step has a check and an undo.
+-->
 # Runbook
 
-Manual system steps that live outside chezmoi (and often outside pacman).
-Each entry: what, why, the exact commands, and how to check it. /etc changes
-are recorded by etckeeper (`sudo etckeeper commit "..."`).
+**On a fresh machine, start with the checklist below; after that, look up the
+section you need.** ARCH_INSTALL ends at a working desktop; this page finishes
+the machine, runs it, and gets it back when it breaks. The last chapter,
+[Recovery](#recovery), puts the escape first in every entry.
 
-## GRUB theme: Catppuccin Mocha
+Each entry gives the why, the commands, a **check** with its expected output,
+and an **undo**. `/etc` files come from [`system/`](../system/README.md) through
+`system/apply`, never by hand. After any `/etc` change, record it:
+`sudo etckeeper commit "<what>"`. Take a Timeshift snapshot before anything
+risky: `sudo timeshift --create --comments "<what>"`.
 
-Why: static Mocha boot menu, matching the desktop neutrals. GRUB is never
-recoloured from the wallpaper.
+## Fresh machine, in order
 
-Not tracked by pacman: the theme files are copied into /usr/share by hand, so
-a reinstall needs these steps again. Source: https://github.com/catppuccin/grub
+After [install/ARCH_INSTALL.md](../install/ARCH_INSTALL.md) ends with Hyprland running:
 
-1. Find a resolution the firmware offers. Reboot, press `c` at the GRUB menu,
-   run `videoinfo`, note the modes, `Esc` back. On this machine (MSI Z16,
-   EFI GOP): 2560x1600 (native, preferred, active), 640x480, 800x600,
-   1024x768, 1280x1024, 1600x1200, 1920x1080, 1920x1440. The only 16:10 mode
-   is native, so use 2560x1600: correct aspect, no mode switch at boot. The
-   others would stretch. Trade-off: the theme's Unifont 16 is small there.
+1. **Nothing failed.** `systemctl --failed; systemctl --user --failed` lists 0
+   units, and `hyprctl configerrors` prints nothing.
+2. **`/etc` matches the repo.** `~/.local/share/chezmoi/system/apply` ends with
+   `… identical, 0 differ` (files and unit states; [Boot](#boot)).
+3. **Dotfiles match.** `chezmoi diff` prints nothing.
+4. **A theme is set.** `theme-get` prints a theme id and the wallpaper shows
+   ([Theming](#theming)).
+5. **GRUB looks right** (theme and font): [GRUB](#grub-theme-and-font).
+6. **Laptop:** TLP runs ([Power](#power)). **Hybrid GPU:** the card links exist ([GPU and monitors](#gpu-and-monitors)).
+7. **Apps:** the one-time Spotify, Discord, Steam and Heroic setup ([Apps](#apps)); Odoo machines also [odoo-ls](#odoo-ls).
+8. **AI agent:** [install and log in](#ai-agent-cli).
+9. **Secure Boot** (optional): [SECURE-BOOT.md](SECURE-BOOT.md).
+10. **Snapshot the finished machine:** `sudo timeshift --create --comments "fresh machine done"`.
+    Check: `sudo timeshift --list` shows it.
 
-2. Install the Mocha flavour only (clone to /tmp, nothing in $HOME):
+## Boot
 
-   ```bash
+What happens from power-on to the login, and why: [ARCHITECTURE.md](ARCHITECTURE.md#1-disk-and-boot).
+The GRUB settings (2 s timeout, kernel line, theme path, no BOOTNEXT entries)
+are drop-ins in `system/common/etc/default/grub.d/10-anubis.cfg` and, on the
+Z16, `system/hosts/z16/etc/default/grub.d/50-z16.cfg` (2560x1600). The stock
+`/etc/default/grub` stays untouched.
+
+### GRUB theme and font
+
+Why: a dark Mocha boot menu that matches the desktop. GRUB is never recoloured
+from the wallpaper. The theme files are copied by hand (no package), so a
+reinstall needs this again. Source: github.com/catppuccin/grub.
+
+1. Install the Mocha flavour (clone to /tmp, nothing in `$HOME`):
+
+   ```sh
    git clone --depth 1 https://github.com/catppuccin/grub.git /tmp/catppuccin-grub
    sudo cp -r /tmp/catppuccin-grub/src/catppuccin-mocha-grub-theme /usr/share/grub/themes/
    rm -rf /tmp/catppuccin-grub
-   ```
-
-3. Point GRUB at it in /etc/default/grub (edit the existing lines; keep
-   GRUB_TERMINAL_OUTPUT commented out or set to gfxterm, or the theme won't
-   draw):
-
-   ```
-   GRUB_THEME="/usr/share/grub/themes/catppuccin-mocha-grub-theme/theme.txt"
-   GRUB_GFXMODE=2560x1600,auto
-   GRUB_TIMEOUT=2
-   ```
-
-   `,auto` falls back to the firmware's choice if the first mode is missing.
-   GRUB_TIMEOUT 5 -> 2 saves 3 s per boot (the loader was 9.1 s of a 21.7 s
-   boot) and still leaves time to reach the grub-btrfs snapshot submenu.
-
-   Also add `GRUB_DISABLE_BOOTNEXT=true`: since late 2026 grub ships
-   /etc/grub.d/31_efi_bootnext, which adds a menu line for every firmware
-   boot entry. Here those are GRUB itself (Boot0002) and UEFI OS (Boot0003,
-   the --removable fallback copy), both just routes back to this menu.
-   Keep the firmware entries (UEFI OS saved the day when the firmware lost
-   the GRUB entry); only the menu lines go. Merge any
-   /etc/default/grub.pacnew (it carries this setting as the new default).
-
-4. Regenerate and record:
-
-   ```bash
    sudo grub-mkconfig -o /boot/grub/grub.cfg
-   sudo etckeeper commit "grub: catppuccin mocha theme"
    ```
 
-5. Larger menu font (Unifont 16 is small at 2560x1600). No new package:
-   grub-mkfont ships with grub, and the source is the JetBrains Mono Nerd
-   Font already installed. Only the glyphs a menu needs are converted
-   (Latin, punctuation, box drawing), so the file stays small; the theme's
-   stock font.pf2 (full Unifont, 2.4 MB read every boot) is then removed.
-   GRUB's own fallback, /boot/grub/fonts/unicode.pf2, is untouched. Layout is
-   scaled 1.5x to fit the bigger text; the 32 px icons are left sharp.
+   `10-anubis.cfg` already sets `GRUB_THEME` to this path; until the files
+   exist, `grub-mkconfig` skips the theme (`/etc/grub.d/00_header` checks the file).
+   Check: `grub-mkconfig` prints `Found theme: …catppuccin-mocha…`; on reboot
+   the menu is dark with a mauve selection, the snapshot submenu too.
 
-   ```bash
+2. A larger menu font. The stock Unifont 16 is small at 2560x1600. No new
+   package: `grub-mkfont` ships with grub, and the source is the JetBrains Mono
+   Nerd Font already installed. Only the glyphs a menu needs are converted, so
+   the file stays small, and the theme's stock `font.pf2` (full Unifont, read
+   every boot) is removed. The layout is scaled 1.25× to fit; icons stay at 32 px.
+
+   ```sh
    T=/usr/share/grub/themes/catppuccin-mocha-grub-theme
    src=$(fc-match -f '%{file}' 'JetBrainsMono Nerd Font:style=Regular')
-   sudo grub-mkfont -s 24 -r 0x20-0x7e,0xa0-0x17f,0x2500-0x259f -o "$T/jbmono-24.pf2" "$src"
-   name=$(grep -a -o 'JetBrains[^[:cntrl:]]*24' "$T/jbmono-24.pf2" | head -n1); echo "font name: $name"
-   # Everything below runs only if a name was found (an empty name would
-   # blank the theme's fonts).
+   sudo grub-mkfont -s 20 -r 0x20-0x7e,0xa0-0x17f,0x2500-0x259f -o "$T/jbmono-20.pf2" "$src"
+   name=$(grep -a -o 'JetBrains[^[:cntrl:]]*20' "$T/jbmono-20.pf2" | head -n1); echo "font name: $name"
+   # Runs only if a name was found (an empty name would blank the theme's fonts).
    [ -n "$name" ] && sudo sed -i \
      -e "s/Unifont Regular 16/$name/g" \
-     -e 's/left = 50%-240/left = 50%-360/; s/width = 480/width = 720/' \
-     -e 's/item_height = 36/item_height = 54/; s/item_padding = 5/item_padding = 8/' \
-     -e 's/item_spacing = 10/item_spacing = 15/; s/item_icon_space = 20/item_icon_space = 24/' \
+     -e 's/left = 50%-240/left = 50%-300/; s/width = 480/width = 600/' \
+     -e 's/item_height = 36/item_height = 45/; s/item_padding = 5/item_padding = 6/' \
+     -e 's/item_spacing = 10/item_spacing = 12/; s/item_icon_space = 20/item_icon_space = 25/' \
      -e "s/  align = \"center\"/  align = \"center\"\n  font = \"$name\"/" \
      "$T/theme.txt" \
    && sudo rm "$T/font.pf2" \
    && sudo grub-mkconfig -o /boot/grub/grub.cfg
    ```
 
-   Check: `grep loadfont /boot/grub/grub.cfg` lists jbmono-24.pf2 and no
-   font.pf2; on reboot the menu text is ~1.5x larger. Undo: re-copy the theme
-   folder from step 2 and run grub-mkconfig.
+   Check: `font name:` prints `JetBrainsMono NF Regular 20`;
+   `sudo grep loadfont /boot/grub/grub.cfg` lists `jbmono-20.pf2` and no `font.pf2`.
+   (On the Z16 the installed `theme.txt` differs from upstream in exactly these lines.)
 
-Check: `grep -E "theme|gfxmode" /boot/grub/grub.cfg` shows the theme path and
-mode; on reboot the menu is Mocha (dark background, mauve selection), and the
-grub-btrfs snapshot submenu is themed too.
+Undo: `sudo rm -r /usr/share/grub/themes/catppuccin-mocha-grub-theme && sudo grub-mkconfig -o /boot/grub/grub.cfg`
+(the menu falls back to GRUB's plain look; the drop-in can stay).
 
-Undo: comment out GRUB_THEME, `sudo grub-mkconfig -o /boot/grub/grub.cfg`,
-`sudo rm -r /usr/share/grub/themes/catppuccin-mocha-grub-theme`.
+### Watchdogs off
 
-## Secure Boot: sbctl (own keys + Microsoft's), GRUB without shim
+Why: two unrelated "watchdogs", neither useful on an attended machine.
+The Intel TCO hardware timer (`iTCO_wdt`) resets a hung server; systemd arms
+it during reboot and the kernel prints "watchdog did not stop!" at shutdown.
+The kernel soft-lockup watchdog keeps checking for stuck CPUs. Both off is the
+Arch wiki's advice for desktops and laptops.
 
-Why: the firmware only runs a bootloader and kernel signed by keys we own.
-No shim or MOK: sbctl makes our PK/KEK/db and enrolls them **with
-Microsoft's** (`-m`): the RTX 4070's option ROM is signed by Microsoft, so
-dropping their keys can leave the dGPU (or the whole POST) dead, and a
-Windows USB keeps booting. GRUB is built without shim_lock; the `tpm`
-module gives GRUB's lockdown a verifier, so it loads its own modules, theme
-and fonts. The Arch kernel does not lock down under Secure Boot
-(`LOCK_DOWN_KERNEL_FORCE_NONE`, `sig_enforce=N`), so the unsigned
-nvidia-open modules still load: no DKMS signing.
+Done by two `system/common` files, installed with `system/apply`:
+- `modprobe.d/nowatchdog.conf` blacklists `iTCO_wdt` and `iTCO_vendor_support`;
+- `default/grub.d/10-anubis.cfg` adds `nowatchdog` to the kernel line.
 
-**Recovery first.** Secure Boot Violation, GRUB "bad signature" or a black
-screen after GRUB: power on, **Del**, Security -> Secure Boot -> Disabled,
-boot as before. Broken key store: same menu, "Restore Factory Keys" (MSI's)
-or reset to Setup Mode, then repeat from step 3.
+`nowatchdog` alone also turns off the NMI watchdog, so the old
+`nmi_watchdog=0` is not on the line (review D56).
+Check after a reboot: `lsmod | grep -ci tco` prints 0;
+`cat /proc/sys/kernel/watchdog /proc/sys/kernel/nmi_watchdog` prints 0 and 0.
+Undo: remove the two lines from the repo files, `system/apply --install`, `sudo mkinitcpio -P`, `sudo grub-mkconfig -o /boot/grub/grub.cfg`.
 
-1. Firmware in **Setup Mode** (BIOS: Secure Boot -> reset to Setup Mode /
-   delete all keys), Secure Boot off. `sbctl status` shows
-   `Setup Mode: ✗ Enabled`.
-2. GRUB without shim (both copies, see ARCH_INSTALL Phase 4), Secure Boot
-   still off; reboot once to prove GRUB alone:
+## Login
 
-   ```bash
-   sudo grub-install --target=x86_64-efi --efi-directory=/efi --bootloader-id=GRUB --modules="tpm" --disable-shim-lock --recheck
-   sudo grub-install --target=x86_64-efi --efi-directory=/efi --removable --modules="tpm" --disable-shim-lock
-   sudo grub-mkconfig -o /boot/grub/grub.cfg
-   ```
+Why tty1 autologin with hyprlock as the login screen, and the trade-offs
+(the desktop exists a moment before the lock draws; no disk encryption):
+[ADR 0004](adr/0004-no-display-manager.md).
 
-3. Keys, then sign (`-s` saves each path in sbctl's database):
+- The autologin drop-in is `system/common/etc/systemd/system/getty@tty1.service.d/autologin.conf`;
+  `system/apply` fills in your user name (`@USER@`).
+- `~/.config/zsh/.zprofile` `exec`s `uwsm start` on tty1 only; the other ttys
+  still ask for a password.
+- `~/.config/hypr/modules/autostart.lua` runs hyprlock before anything else.
 
-   ```bash
-   sudo sbctl create-keys
-   sudo sbctl enroll-keys -m
-   sudo sbctl sign -s /efi/EFI/GRUB/grubx64.efi
-   sudo sbctl sign -s /efi/EFI/BOOT/BOOTX64.EFI
-   sudo sbctl sign -s /boot/vmlinuz-linux
-   sudo sbctl verify          # all three ✓
-   ```
+Check: `systemctl cat getty@tty1 | grep autologin` shows your user; a reboot
+ends on the lock screen without a user-name prompt.
 
-   On this MSI (AMI firmware) `sbctl status` still says Setup Mode
-   Enabled until the next reset; PK/KEK/db are written all the same.
-4. Reboot to the BIOS (`systemctl reboot --firmware-setup`): the Secure Boot
-   page shows User mode; set Secure Boot **Enabled**. Never "Restore
-   Factory/Default Keys" or "Standard" mode: that replaces our keys.
-5. Back up the keys (`/var/lib/sbctl/`) to offline storage (encrypted stick,
-   password manager). Without them, a wiped / means Secure Boot off until
-   new keys are enrolled.
+**If Hyprland can't start, tty1 loops** (the shell exits, getty logs in again).
+The escape is tty2: [Recovery](#hyprland-wont-start-login-loop).
 
-Upkeep, automatic: kernel upgrades are re-signed by sbctl's mkinitcpio post
-hook and its pacman hook (`Signing EFI binaries...`).
+Undo: `sudo rm -r /etc/systemd/system/getty@tty1.service.d && sudo systemctl daemon-reload`
+(tty1 then asks for a password; after login, `.zprofile` still starts Hyprland).
 
-Rules:
-- After any manual `grub-install` (new GRUB, chroot rescue):
-  `sudo sbctl sign-all`, then `sudo sbctl verify`, before rebooting.
-- grub-btrfs snapshot entries boot the kernel stored in that snapshot.
-  Snapshots from before 2026-11-27 16:05 hold an unsigned kernel: turn
-  Secure Boot off to boot them. Newer ones boot normally.
-- Rescue USBs (Arch ISO, Ventoy, Hiren's) aren't signed by our keys: turn
-  Secure Boot off to boot them.
-- No dbx (revocation list) is installed; harmless for booting. Optional:
-  Microsoft's current dbx through fwupd (`fwupdmgr update`).
+## Power
 
-Check: `sbctl status` shows `Setup Mode: ✓ Disabled`, `Secure Boot: ✓
-Enabled`, `Vendor Keys: microsoft`; `bootctl status | grep 'Secure Boot'`
-shows `enabled (user)`; `sudo sbctl verify` all ✓; `nvidia-smi` lists the
-4070 (on AC).
+Numbers, files and what failed: [POWER.md](POWER.md). On laptops
+(`laptop = true`), `packages/hw/laptop.lst` installs TLP and tlp-pd; enable them once:
 
-Undo: BIOS Secure Boot -> Disabled (keys can stay); for MSI's keys,
-"Restore Factory Keys"; `sudo pacman -Rns sbctl`.
-
-## Login: tty1 autologin, hyprlock as the login screen
-
-Why: no username to type and no display manager package; the first screen
-after boot is hyprlock (autostart.lua starts it before anything else).
-Trade-off, accepted: for the moment between Hyprland starting and hyprlock
-drawing, the session is unlocked, and if hyprlock ever failed to start the
-desktop would be open. Other ttys still require a normal login. Single-owner
-machine, no disk encryption, so physical access already meant file access.
-
-1. Autologin on tty1 only (the username is machine-specific, so this lives
-   in /etc, not chezmoi):
-
-   ```bash
-   sudo mkdir -p /etc/systemd/system/getty@tty1.service.d
-   printf '%s\n' '[Service]' 'ExecStart=' \
-     "ExecStart=-/sbin/agetty -o '-p -f -- \\\\u' --noclear --autologin $USER %I \$TERM" \
-     | sudo tee /etc/systemd/system/getty@tty1.service.d/autologin.conf
-   sudo systemctl daemon-reload
-   sudo etckeeper commit "getty: autologin on tty1"
-   ```
-
-   ~/.config/zsh/.zprofile (`uwsm check may-start` → `uwsm start`) then
-   starts Hyprland on tty1 as before.
-
-2. hyprlock at session start: already in
-   ~/.config/hypr/modules/autostart.lua (chezmoi), first line of
-   `hyprland.start`.
-
-Check: `systemctl cat getty@tty1 | grep autologin`; on reboot the boot ends on
-the lock screen with no username prompt.
-
-Undo: `sudo rm -r /etc/systemd/system/getty@tty1.service.d && sudo systemctl
-daemon-reload`, and remove the hyprlock line from autostart.lua.
-
-## Package audit
-
-Why: the package lists for this profile (packages/, read by packages/lists)
-should match what is installed on purpose, so a rebuild installs exactly this
-system. Run after adding or removing software.
-
-`spring-clean` (~/.local/bin, monthly or after a big update; `--upgrade`
-adds paru -Syu + pacdiff) runs everything below plus the cache, journal,
-coredump and Trash cleanup, asking before each destructive step. The
-manual commands stay here for when the script isn't available.
-
-```bash
-L=~/.local/share/chezmoi/packages
-listed=$($L/lists | xargs awk '!/^[[:space:]]*#/ && NF {print $1}' | sort -u)
-echo "listed, not installed explicitly:"; comm -23 <(echo "$listed") <(pacman -Qqe | sort)
-echo "installed, not listed:"; comm -13 <(echo "$listed") <(pacman -Qqe | sort)
-echo "orphans:"; pacman -Qqdt
+```sh
+sudo systemctl enable --now tlp.service tlp-pd.service
 ```
 
-The lists include the pacstrap set (base.lst), so both directions should be
-empty. Anything "installed, not listed" gets a line or gets removed; the
-hard dependencies left out on purpose are in packages/README.md.
+Check: `tlp-stat -s` shows `tlp = enabled` and `tlp-pd = enabled, running`; `tlpctl get` prints a profile.
+Undo: `sudo systemctl disable --now tlp.service tlp-pd.service`.
 
-Files no package owns (needs pacutils):
+On the Z16 the overlay adds the TLP drop-in, `gpu-off.service`, the brightness
+cap and the rfkill masks TLP asks for (`system/apply` lists the `systemctl`
+lines for the units). Measure watts with the loop in
+[POWER.md](POWER.md#measurements), on battery only.
 
-```bash
-sudo pacreport --unowned-files
+Low battery: `battery-notify` warns at 20, 10 and 5 %; UPower powers off at 2 %.
+
+## GPU and monitors
+
+**Hybrid Intel + NVIDIA** (`gpu = hybrid-intel-nvidia`): the card numbers swap
+between boots, so `install/first-launch.sh` writes a udev rule
+(`/etc/udev/rules.d/10-gpu-names.rules`, generated from the PCI addresses, so
+not in `system/`) with fixed names. `env-hyprland` lists them in `AQ_DRM_DEVICES`.
+
+```sh
+~/.local/share/chezmoi/install/first-launch.sh
 ```
 
-Expected and fine: generated caches (`*.cache`, `modules.*`, `hwdb.bin`,
-`locale-archive`), `/etc/fonts/conf.d` links (made by a pacman hook),
-systemd `*.wants/` links, NetworkManager/upower state, etckeeper's
-`/etc/.git`, and this machine's own files in `/etc` (tracked by
-etckeeper). Look closer at anything in `/usr/lib` or `/var/lib/<app>`
-whose app is no longer installed. pacreport's "Unneeded Packages
-Installed Explicitly" just means nothing depends on them (leaf
-packages), so it is not a removal list.
+Check: `ls -l /dev/dri` shows `intel-igpu` and `intel-igpu-render`, plus
+`nvidia-dgpu` and `nvidia-dgpu-render` after an AC boot; the script prints `OK:`
+per link. Undo: `sudo rm /etc/udev/rules.d/10-gpu-names.rules && sudo udevadm control --reload`
+(it keeps a previous rule as `.bak`). Without the card links Hyprland does not start.
 
-Housekeeping (pacman-contrib):
+**Single GPU**: nothing to do; Hyprland picks the card.
 
-```bash
-sudo paccache -rk2              # keep the last 2 versions of each package
-sudo paccache -ruk0             # drop cached packages that are no longer installed
-sudo systemctl enable --now paccache.timer   # weekly, keeps 3 (default)
-```
+**Monitors**: `home/private_dot_config/hypr/modules/monitors.lua.tmpl` renders
+`home/.chezmoitemplates/hypr/monitors-<hardware>.lua`. `generic` uses each
+output's preferred mode, auto position and auto scale. The Z16's file and the
+G5 pink-screen fix: [hosts/z16.md](hosts/z16.md#monitors).
+To give your own machine fixed modes, add an overlay:
+1. add its name to the `hardware` choices in `home/.chezmoi.toml.tmpl`;
+2. copy `monitors-generic.lua` to `monitors-<name>.lua` and set modes taken
+   from `hyprctl monitors all` (`availableModes`; a mode not listed is rejected);
+3. `chezmoi init --prompt`, pick the name, `chezmoi diff`, `chezmoi apply`.
 
-## Apps: Spotify (Spicetify) and Discord (Vesktop), themed per desktop theme
+Check: `hyprctl reload && hyprctl configerrors` prints nothing and
+`hyprctl monitors` shows the modes. Undo: `chezmoi init --prompt`, pick `generic`, apply.
 
-Why native, not Flatpak: no runtimes or second update channel, and both
-theming tools patch the app's own files, which a sandbox gets in the way of.
-Both take the desktop theme's own colours (its palette.json, the ones kitty
-uses), so they match the terminal in every theme:
-- Spotify: Spicetify theme `anubis` (~/.config/spicetify/Themes/anubis,
-  tracked): Catppuccin's user.css and theme.js (symlinks, so Catppuccin's
-  layout) plus a color.ini matugen renders from the palette into one fixed
-  section, [palette]. A theme switch (wall-set, right after matugen) runs
-  `spicetify refresh` and `spotify-reload`, which swaps Spotify's colour
-  stylesheets over Chromium's DevTools port: no restart, no page reload.
-  ~/.config/spotify-launcher.conf (tracked) opens that port
-  (--remote-debugging-port=9222, localhost only; any local process can then
-  drive Spotify, fine on a single-user machine). A Spotify started without
-  it is restarted once instead (Spicetify's own restart leaves it closed
-  with spotify-launcher, so wall-set does it).
-- Discord: Midnight (refact0r/midnight-discord, MIT), which is recoloured
-  through CSS variables; matugen fills them in quickCss.css.
-The one-time setup below is still manual.
+## Theming
 
-Spotify: spotify-launcher keeps Spotify in ~/.local/share/spotify-launcher,
-user-writable, so Spicetify needs no sudo and no chmod 777 on /opt/spotify.
+How it works and how to add a theme: [THEMING.md](THEMING.md). Day to day:
+`SUPER+Shift+T` picks a theme, `SUPER+Shift+W` a wallpaper in it.
+Wallpapers live in `~/Pictures/Wallpapers/<theme id>/` (where they come from:
+install/ARCH_INSTALL.md, Phase 7).
 
-```bash
+## Apps
+
+### Spotify (Spicetify) and Discord (Vesktop)
+
+Why native, not Flatpak: no second runtime or update channel, and both theming
+tools patch the app's own files. Both take the active theme's palette, the
+same colours kitty uses ([ADR 0016](adr/0016-spotify-discord-follow-palette.md)).
+The one-time setup is manual.
+
+Spotify: spotify-launcher keeps Spotify in `~/.local/share/spotify-launcher`,
+user-writable, so Spicetify needs no sudo and no `chmod` on `/opt`.
+
+```sh
 paru -S --needed spotify-launcher spicetify-cli
-spotify-launcher            # first run: installs Spotify; log in, then quit
-spicetify                   # first run: creates ~/.config/spicetify/config-xpui.ini
+spotify-launcher            # first run installs Spotify; log in, then quit
+spicetify                   # first run creates ~/.config/spicetify/config-xpui.ini
 spicetify config spotify_path "$HOME/.local/share/spotify-launcher/install/usr/share/spotify"
 spicetify config prefs_path "$HOME/.config/spotify/prefs"
 git clone --depth 1 https://github.com/catppuccin/spicetify.git /tmp/cat-spice
 mkdir -p ~/.config/spicetify/Themes && cp -r /tmp/cat-spice/catppuccin ~/.config/spicetify/Themes/ && rm -rf /tmp/cat-spice
-# Ad blocking: adblockify extension (rxri/spicetify-extensions, MIT); JS, so it
-# survives theme switches (theme-set only changes current_theme/color_scheme).
 mkdir -p ~/.config/spicetify/Extensions
 curl -fsSL https://raw.githubusercontent.com/rxri/spicetify-extensions/main/adblock/adblock.js -o ~/.config/spicetify/Extensions/adblock.js
 spicetify config extensions adblock.js
-spicetify config current_theme anubis color_scheme palette   # anubis needs Themes/catppuccin + chezmoi apply + one wall-set
+spicetify config current_theme anubis color_scheme palette
 spicetify config inject_css 1 inject_theme_js 1 replace_colors 1 overwrite_assets 1
 spicetify backup apply
 ```
 
-After Spotify updates itself (spotify-launcher swaps in a fresh copy), the
-theme is gone until: `spicetify backup apply`.
+The `anubis` theme links to Catppuccin's layout (so `Themes/catppuccin` must
+stay) and takes its colours from a `color.ini` matugen writes: run one
+`wall-set` (pick a wallpaper) after `chezmoi apply`. Adblock is the adblockify
+extension (rxri/spicetify-extensions, MIT); it survives theme switches.
+`~/.config/spotify-launcher.conf` (tracked) opens Spotify's DevTools port on
+localhost, which lets `wall-set` recolour a running Spotify.
+Check: Spotify opens in the active theme's colours; `spicetify config current_theme` prints `anubis`.
+After Spotify updates itself the theme is gone until `spicetify backup apply`.
+Undo: `spicetify restore`.
 
 Discord: Vesktop has Vencord built in, so Discord updates never undo it.
 
-```bash
+```sh
 paru -S --needed vesktop-bin
 ```
 
 Then in Vesktop: Settings → Vencord → Themes → tick "Enable Custom CSS".
-The QuickCSS file itself (~/.config/vesktop/settings/quickCss.css) is
-rendered by matugen from ~/.config/matugen/templates/vesktop-quickcss.css,
-importing Midnight and setting its colour variables from the palette; edit
-the template, not the editor. The raw GitHub import works because Vencord
-serves every stylesheet as text/css.
+`~/.config/vesktop/settings/quickCss.css` is rendered by matugen
+(`matugen/templates/vesktop-quickcss.css`): it imports Midnight
+(refact0r/midnight-discord, MIT) and sets its colour variables. Edit the
+template, not Vesktop's editor.
+Check: Discord shows the theme's colours after a `wall-set`. Undo: untick "Enable Custom CSS".
 
-Note: Spicetify and Vencord both modify the official clients, which their
-terms of service technically forbid; cosmetic mods are rarely acted on.
+Spicetify and Vencord modify the official clients, which their terms forbid;
+cosmetic mods are rarely acted on.
 
-## Watchdogs off (no "watchdog did not stop!" at shutdown)
+### Gaming: Steam, Heroic and the game launcher
 
-Why: two unrelated "watchdogs", neither useful on a laptop that is attended:
-- Hardware watchdog (Intel TCO timer, module iTCO_wdt): a timer in the
-  chipset that resets the machine if nothing pets it, meant for unattended
-  servers. systemd arms it during reboot (RebootWatchdogSec), and at
-  shutdown the kernel prints "watchdog: watchdog0: watchdog did not stop!"
-  because the driver is closed without being disarmed. Harmless, just noise.
-- Kernel soft-lockup / NMI watchdog: periodic checks for stuck CPUs; the
-  NMI one keeps a perf counter busy and costs a little power.
-Neither relates to daily use here; disabling both is the Arch wiki's
-"Improving performance" advice for desktops/laptops.
+Why: one picker (`SUPER+Shift+G`, `gamelauncher`) for Steam games in every
+library, Heroic's installed games and portable games in `/games`, as a cover
+grid. Code: `~/.local/bin/gamelauncher` and `~/.local/lib/gamelauncher/`
+(standard library only). Packages: `packages/gaming.lst` plus the 32-bit
+drivers in `packages/hw/<gpu>.gaming.lst`; `[multilib]` is in
+`system/common/etc/pacman.conf`.
 
-```bash
-printf '%s\n' '# Hardware watchdog: not needed on an attended laptop (see RUNBOOK.md)' \
-  'blacklist iTCO_wdt' 'blacklist iTCO_vendor_support' \
-  | sudo tee /etc/modprobe.d/nowatchdog.conf
-# kernel parameters: add to GRUB_CMDLINE_LINUX_DEFAULT
-sudo sed -i 's/^GRUB_CMDLINE_LINUX_DEFAULT="\(.*\)"/GRUB_CMDLINE_LINUX_DEFAULT="\1 nowatchdog nmi_watchdog=0"/' /etc/default/grub
-sudo grub-mkconfig -o /boot/grub/grub.cfg
-sudo etckeeper commit "watchdogs off: blacklist iTCO_wdt, nowatchdog nmi_watchdog=0"
+1. Steam: Settings → Storage → add `/games/SteamLibrary`.
+2. Heroic: log in to the stores; Settings → General: install path
+   `/games/Heroic`, Wine prefixes `/games/Heroic/Prefixes` (the `/games`
+   scanner skips both, so games are not listed twice). Theme: Custom Themes
+   Path `~/.config/heroic/themes`, Theme `matugen`. Or, with Heroic closed:
+
+   ```sh
+   h=~/.config/heroic
+   jq --arg p "$h/themes" '.defaultSettings.customThemesPath = $p' $h/config.json > $h/c.tmp && mv $h/c.tmp $h/config.json
+   jq '.theme = "matugen.css"' $h/store/config.json > $h/s.tmp && mv $h/s.tmp $h/store/config.json
+   ```
+
+3. Frame image (optional; GPL-3.0, from HyDE, so not committed). Without it the
+   picker is a plain glass panel:
+
+   ```sh
+   curl -fsSL --create-dirs -o ~/.local/share/gamelauncher/steamdeck_holographic.png \
+     https://raw.githubusercontent.com/HyDE-Project/HyDE/master/Configs/.local/share/hyde/rofi/assets/steamdeck_holographic.png
+   ```
+
+4. Portable games: one folder each under `/games`. A `run_game.sh` or `start.sh`
+   at the top, or an executable in `bin/`, is found by itself; anything else
+   gets a `.gamelauncher.json` in its folder, for example
+   `{ "name": "SuperTuxKart", "exec": "bin/supertuxkart", "icon": "data/stk_256.png" }`,
+   `{ "run": "WINEPREFIX=/games/Prefixes/foo wine Foo.exe" }` or `{ "skip": true }`.
+
+Check: `gamelauncher --list` prints one line per game with its backend and
+launch target (`icon=no`: open the game's page once in Steam or Heroic).
+Each backend runs alone for debugging: `python3 ~/.local/lib/gamelauncher/heroic.py`.
+
+### Fonts
+
+Why: `~/.config/fontconfig/conf.d/60-arabic-naskh.conf` makes Noto Naskh Arabic
+the Arabic font everywhere, including Electron apps whose pages say `lang=en`
+(IPTVnator). Part of it is a scan rule that fontconfig stores in its cache, so
+rebuild the cache after the file changes and after a noto-fonts update.
+
+```sh
+fc-cache -f
 ```
 
-Check after reboot: `lsmod | grep -i tco` prints nothing; `cat
-/proc/sys/kernel/watchdog /proc/sys/kernel/nmi_watchdog` prints 0 and 0;
-no "did not stop" in `journalctl -b -1 | grep -i watchdog` after a reboot.
-Undo: delete /etc/modprobe.d/nowatchdog.conf, remove the two parameters.
+Check: `fc-match 'sans-serif:charset=0627:lang=en'` prints Noto Naskh Arabic;
+`fc-match 'sans-serif:lang=en'` still prints Noto Sans. Restart the app
+(Electron reads fontconfig at start). Undo: none needed (a cache rebuild).
 
-## AI agent CLI (Claude Code)
+### odoo-ls
 
-Why: the agent behind `ai` (SUPER+Shift+Return, `ask`, crash diagnosis).
-Native installer, not pacman: it's the vendor's recommended method, needs no
-Node.js, and updates itself in the background. Files: launcher
-~/.local/bin/claude, versions in ~/.local/share/claude. Its settings, login and
-history go to ~/.config/claude because CLAUDE_CONFIG_DIR is set (zsh 10-env and
-`ai`); set it before the first run or it creates ~/.claude and ~/.claude.json.
-None of that state is in the dotfiles (.chezmoiignore).
+Why: on Odoo machines (`work_odoo = true`), Neovim's Odoo language server.
+It is not packaged: the release binary lives under `~/.local/share/odoo-ls/<version>/`,
+with a link in `~/.local/bin`. The workflow (clients, databases, `onv`) is in
+`~/.config/odoo/README.md`.
 
-Open a new terminal first (so zsh reads 10-env), then run these one at a
-time; don't paste the block (an `exec zsh` or a login prompt swallows the rest):
+1. From github.com/odoo/odoo-ls/releases, download the Linux x86_64 archive
+   and `typeshed.zip` of the version the plugin expects (`:checkhealth odoo_ls`
+   names it).
+2. Install side by side, so an upgrade is a new folder and a new link:
 
-```bash
+   ```sh
+   v=<version>
+   mkdir -p ~/.local/share/odoo-ls/$v
+   # extract the archive so odoo_ls_server lands in ~/.local/share/odoo-ls/$v/
+   # extract typeshed.zip into ~/.local/share/odoo-ls/$v/typeshed/ (the server looks next to its binary)
+   ln -sfn ~/.local/share/odoo-ls/$v/odoo_ls_server ~/.local/bin/odoo_ls_server
+   ```
+
+Check: `odoo_ls_server --version` prints the version; in Neovim,
+`:checkhealth odoo_ls` has no errors. Undo: point the link back at the previous
+folder, or `rm ~/.local/bin/odoo_ls_server`.
+(The archive's exact file name is not recorded here; check the release page.)
+
+## AI agent CLI
+
+Why: the agent behind `ai` (`SUPER+Shift+Return`, `ask`, crash diagnosis).
+Claude Code's native installer, not pacman: the vendor's recommended method,
+no Node.js, self-updating. Launcher `~/.local/bin/claude`, versions in
+`~/.local/share/claude`. Settings, login and history go to `~/.config/claude`
+because `CLAUDE_CONFIG_DIR` is set in `~/.config/uwsm/env`; set before the first
+run, or it creates `~/.claude` and `~/.claude.json`. None of that state is in
+the dotfiles (`.chezmoiignore`).
+
+`uwsm/env` is read at login, so after the first `chezmoi apply` **log out and
+back in** (a new terminal is not enough; the `ai` wrapper sets the variable
+itself, a bare `claude` in a tty does not). Then run these one at a time; don't
+paste the block (a login prompt swallows the rest):
+
+```sh
 echo "$CLAUDE_CONFIG_DIR"                # /home/<you>/.config/claude
 curl -fsSL https://claude.ai/install.sh | bash
 claude --version                         # "<version> (Claude Code)"
@@ -354,77 +348,178 @@ ai                                       # first run: log in through the browser
 ls -A ~ | grep -i claude                 # nothing: no ~/.claude, no ~/.claude.json
 ```
 
-Account sync off: settings.json is seeded (once) with disableClaudeAiConnectors,
-syncClaudeAiPlugins=false and syncClaudeAiSkills=false. Logging in otherwise
-imports the claude.ai account's connectors and plugins as MCP servers, and its
-skills into skills/synced, which is the shared ~/.config/agents/skills.
-Turn one back on in ~/.config/claude/settings.json when you actually want it.
+Account sync is off: `settings.json` is seeded once (a `create_` file) with
+`disableClaudeAiConnectors`, `syncClaudeAiPlugins=false` and
+`syncClaudeAiSkills=false`, so logging in does not import the account's
+connectors, plugins and skills. Turn one on in `~/.config/claude/settings.json`
+when you want it.
 
 Safety: never start it with permissions skipped. System changes: plan mode
-first (Shift+Tab), Timeshift snapshot, then review `chezmoi diff` / `sudo
-etckeeper vcs diff`. Engine switch: ~/.config/ai/agent + a branch in ~/.local/bin/ai.
-Uninstall: `rm ~/.local/bin/claude; rm -rf ~/.local/share/claude ~/.config/claude`
-(the last one deletes login and history; the tracked links come back on apply).
+first, a Timeshift snapshot, then review `chezmoi diff` or `sudo etckeeper vcs diff`.
+Engine switch: `~/.config/ai/agent` plus a branch in `~/.local/bin/ai`.
+Undo: `rm ~/.local/bin/claude; rm -rf ~/.local/share/claude ~/.config/claude`
+(the last deletes login and history; the tracked links come back on apply).
 
-## Gaming: Steam, Heroic, and the game launcher (SUPER+Shift+G)
+## Secure Boot
 
-Why: one picker for every game on the machine. `gamelauncher` lists Steam
-games (every library, including /games/SteamLibrary), Heroic's installed
-Epic/GOG/Amazon/sideloaded games, and portable games in /games, as a cover
-grid inside a handheld frame. Code: ~/.local/bin/gamelauncher (entry) and
-~/.local/lib/gamelauncher/{steam,heroic,manual}.py, standard library only.
-[multilib] is already enabled (ARCH_INSTALL.md, Phase 4).
+Setup, upkeep and recovery: [SECURE-BOOT.md](SECURE-BOOT.md). The one rule to
+remember: after any manual `grub-install`, run `sudo sbctl sign-all` and
+`sudo sbctl verify` before rebooting.
 
-Packages: packages/gaming.lst (steam, heroic-games-launcher-bin) and the
-32-bit drivers in hw/<gpu>.gaming.lst, both installed when the profile has
-gaming = true. Not installed on purpose: gamemode, mangohud, gamescope
-(gaming.lst says why).
+## Maintenance
 
-1. Steam: start it, Settings > Storage > add /games/SteamLibrary.
-2. Heroic: log in to the stores, then Settings > General: default install
-   path /games/Heroic and Wine prefixes /games/Heroic/Prefixes. Both names are
-   skipped by the /games scanner, so Heroic games aren't listed twice.
-   Theme (desktop theme + wallpaper accent): Settings > General > Custom
-   Themes Path = `~/.config/heroic/themes`, then Theme = matugen. Or, with
-   Heroic closed:
-   ```bash
-   h=~/.config/heroic
-   jq --arg p "$h/themes" '.defaultSettings.customThemesPath = $p' $h/config.json > $h/c.tmp && mv $h/c.tmp $h/config.json
-   jq '.theme = "matugen.css"' $h/store/config.json > $h/s.tmp && mv $h/s.tmp $h/store/config.json
-   ```
-   matugen renders the file on every wall-set; Heroic reads it when it starts.
-3. Frame image (optional; GPL-3, from HyDE, so it isn't committed here).
-   Without it the picker is a plain glass panel:
-   ```bash
-   curl -fsSL --create-dirs -o ~/.local/share/gamelauncher/steamdeck_holographic.png \
-     https://raw.githubusercontent.com/HyDE-Project/HyDE/master/Configs/.local/share/hyde/rofi/assets/steamdeck_holographic.png
-   ```
-4. Portable games: one folder each under /games. A run_game.sh/start.sh at
-   the top or an executable in bin/ is found automatically. Anything else
-   gets a `.gamelauncher.json` in its folder:
-   ```json
-   { "name": "SuperTuxKart", "exec": "bin/supertuxkart", "icon": "data/stk_256.png" }
-   { "run": "WINEPREFIX=/games/Prefixes/foo wine Foo.exe" }
-   { "skip": true }
-   ```
+### Upgrades
 
-Check: `gamelauncher --list` prints one line per game with its backend and
-launch target (`icon=no` means no cover was cached yet: open the game's page
-once in Steam or Heroic). Each backend also runs alone for debugging:
-`python3 ~/.local/lib/gamelauncher/heroic.py`.
+**`sysupdate` is the normal way** (the bar's update icon, or `sysup` in a
+terminal): it lists what is pending and snapshots first only when the batch
+holds a kernel, firmware, NVIDIA, systemd, mesa or Hyprland-stack package
+([ADR 0028](adr/0028-one-upgrade-path.md)). After a Hyprland update:
+`hyprctl reload && hyprctl configerrors` (expect nothing), then log out and in.
+Check: `systemctl --failed` lists 0 units.
+Undo: boot the snapshot it took ([Recovery](#restore-a-timeshift-snapshot-from-grub)).
 
-## Fonts: Arabic renders in Noto Naskh Arabic
+Monthly: `spring-clean --upgrade` (snapshot, `paru -Syu`, pacdiff on the
+terminal, then the clean-up and the package audit below). Its log is in
+`~/.local/state/spring-clean/`.
 
-Why: ~/.config/fontconfig/conf.d/60-arabic-naskh.conf makes Naskh the Arabic
-font everywhere, including Electron apps (IPTVnator) whose pages are tagged
-lang=en. Part of that is a scan rule, which fontconfig stores in the font
-cache, so the cache has to be rebuilt after the file changes and after a
-noto-fonts update. Until then those apps fall back to Noto Kufi Arabic.
+Snapshots made on demand are never pruned by Timeshift: `sudo timeshift --list`,
+then `sudo timeshift --delete --snapshot '<name>'`.
 
-```bash
-fc-cache -f
-fc-match 'sans-serif:charset=0627:lang=en'   # expect "Noto Naskh Arabic"
-fc-match 'sans-serif:lang=en'                # expect "Noto Sans" (Latin unchanged)
+### Package audit
+
+Why: the lists in `packages/` should match what is installed on purpose, so a
+rebuild installs exactly this system. Run it after adding or removing software.
+`spring-clean` runs it (section 7) along with cache, journal, coredump and Trash
+clean-up, asking before each destructive step. By hand:
+
+```sh
+L=~/.local/share/chezmoi/packages
+comm -3 <($L/lists | xargs awk '!/^[[:space:]]*#/ && NF {print $1}' | sort -u) <(pacman -Qqe | sort)
+echo "orphans:"; pacman -Qqdt
 ```
 
-Then restart the app (Electron reads fontconfig at startup).
+Check: both columns empty (left: listed, not installed explicitly; right:
+installed, not listed). Anything on the right gets a line or gets removed; the
+dependencies left out on purpose are in [packages/README.md](../packages/README.md).
+
+Files no package owns: `sudo pacreport --unowned-files`. Expected and fine:
+generated caches (`*.cache`, `modules.*`, `hwdb.bin`, `locale-archive`),
+`/etc/fonts/conf.d` links, systemd `*.wants/` links, NetworkManager and upower
+state, etckeeper's `/etc/.git`, and this machine's own `/etc` files. Look closer
+at anything in `/usr/lib` or `/var/lib/<app>` whose app is gone. pacreport's
+"Unneeded Packages Installed Explicitly" are leaf packages, not a removal list.
+
+Package cache (pacman-contrib):
+
+```sh
+sudo paccache -rk2              # keep the last 2 versions of each package
+sudo paccache -ruk0             # drop cached packages that are no longer installed
+```
+
+### Dotfiles
+
+Edit in `~/.local/share/chezmoi/home/`, never the deployed file. Then
+`chezmoi diff` (read every line), `chezmoi apply`, and `dots` to check: it
+refuses to commit while home and repo disagree; `dots "message"` commits and pushes.
+Before a commit: `~/.local/share/chezmoi/scripts/lint` ends with `lint: ok`.
+
+### /etc
+
+`system/apply` (dry run) shows any drift between `/etc` and `system/`;
+`system/apply --install` asks y/N per file and prints the follow-up commands it
+needs (it never runs them). After installing, `sudo etckeeper commit "<what>"`.
+Check: `system/apply` ends with `0 differ`. Undo: [Recovery](#undo-an-etc-change).
+
+## Recovery
+
+### First: get a shell on tty2
+
+**Ctrl+Alt+F2**, log in with your password. tty1 belongs to the session (and
+its autologin); tty2 to tty6 are plain logins. Back to the session: **Ctrl+Alt+F1**.
+
+### Hyprland won't start (login loop)
+
+**Escape:** on tty2, stop the loop until the next boot:
+`sudo systemctl stop getty@tty1.service`. If you can't reach tty2 at all, boot
+with the loop off: at the GRUB menu press `e`, add `systemd.mask=getty@tty1.service`
+to the `linux` line, Ctrl+X, then log in on tty2.
+(Not tested: whether a failing Hyprland keeps pulling the screen back to tty1.)
+
+Then find the cause:
+- `journalctl --user -b -u wayland-wm@hyprland.desktop.service | tail -50`
+- the last log: `ls -t $XDG_RUNTIME_DIR/hypr/*/hyprland.log | head -1` (from a
+  previous attempt in this boot)
+- hybrid GPU: `ls -l /dev/dri`. A missing `intel-igpu` means the udev rule is
+  gone: re-run `install/first-launch.sh`.
+- a bad config change: undo it ([chezmoi](#undo-a-dotfile-change-chezmoi)),
+  or a bad update: [boot a snapshot](#restore-a-timeshift-snapshot-from-grub).
+
+Back to normal: `sudo systemctl start getty@tty1.service` (or reboot).
+
+### The lock screen died
+
+hyprlock shows a red "lockscreen died" screen.
+**Escape:** Ctrl+Alt+F3, log in, then
+`hyprctl --instance 0 dispatch 'hl.dsp.exec_cmd("hyprlock")'`,
+Ctrl+Alt+F1, unlock as usual. (Also in the header of `~/.config/hypr/hyprlock.conf`.)
+Then look at why: `journalctl --user -b | grep -i hyprlock | tail`.
+
+### Boot hangs on battery (Z16, gpu-off)
+
+**Escape:** plug in the charger and reboot: `gpu-off.service` only runs on
+battery. Or, at the GRUB menu, `e`, add `systemd.mask=gpu-off.service` to the
+`linux` line, Ctrl+X.
+Then: `journalctl -b -1 -u gpu-off.service` shows what it did. To keep it off
+until fixed: `sudo systemctl disable gpu-off.service`. Background: [POWER.md](POWER.md#gpu-off-how-the-dgpu-is-removed-without-hanging-the-boot).
+
+### Restore a Timeshift snapshot from GRUB
+
+**Escape:** at the GRUB menu open **Arch Linux snapshots**, pick a snapshot from
+before the problem, boot it. It runs read-only with a temporary overlay: good
+for checking, not for working. With Secure Boot on, snapshots holding an
+unsigned kernel won't boot ([SECURE-BOOT.md](SECURE-BOOT.md#recovery-first)).
+
+To make it permanent, from that boot (or any working one):
+
+```sh
+sudo timeshift --list
+sudo timeshift --restore --snapshot '<name>' --skip-grub
+```
+
+`--skip-grub` keeps the installed (signed) GRUB; a reinstalled one would be
+unsigned and Secure Boot would refuse it. Reboot when it finishes.
+Check: `sudo sbctl verify` all ✓ (with Secure Boot), and the problem is gone.
+Undo: restore a newer snapshot the same way. (Whether Timeshift keeps the replaced state as a snapshot of its own was not checked: look at `sudo timeshift --list` before relying on it.)
+
+### Secure Boot Violation
+
+Firmware → Security → Secure Boot → Disabled, boot, fix, re-enable:
+[SECURE-BOOT.md](SECURE-BOOT.md#recovery-first).
+
+### Undo a dotfile change (chezmoi)
+
+The deployed files are copies of the repo, so undo is git plus apply:
+
+```sh
+cd ~/.local/share/chezmoi
+git log --oneline -5 -- home/<path>
+git revert <sha>            # or for one file: git checkout <sha>~ -- home/<path>
+chezmoi diff                # check what will change back
+chezmoi apply
+```
+
+Check: `chezmoi diff` prints nothing afterwards; for Hyprland files,
+`hyprctl reload && hyprctl configerrors` prints nothing.
+From a tty with no session, the same works; `hyprctl` checks wait for the next login.
+
+### Undo an /etc change
+
+- A file installed by `system/apply`: the first original is kept, so
+  `sudo mv /etc/<file>.anubis-bak /etc/<file>` (a new file has no backup:
+  `sudo rm /etc/<file>`). Each repo file's `#: Undo:` line says what else to run
+  (`daemon-reload`, `mkinitcpio -P`, `grub-mkconfig`).
+- Anything else: etckeeper. `sudo etckeeper vcs log --oneline -- <path>` (path
+  relative to `/etc`), then `sudo etckeeper vcs checkout <sha> -- <path>`, then
+  `sudo etckeeper commit "revert <path>"`.
+- Can't boot: boot a snapshot (above), or the Arch ISO and chroot
+  (install/ARCH_INSTALL.md, If boot breaks).
