@@ -1,4 +1,4 @@
--- Stock: the curves from Hyprland's generated example config (the default here).
+-- Stock: the curves from Hyprland's generated example config.
 
 -- Curves
 hl.curve("easeOutQuint",   { type = "bezier", points = { {0.23, 1},    {0.32, 1} } })
