@@ -1,3 +1,10 @@
+<!--
+▄▀█ █▄░█ █░█ █▄▄ █ █▀
+█▀█ █░▀█ █▄█ █▄█ █ ▄█
+
+Why: the repo's front page: what Anubis is, how it looks, and where to start
+(install/ARCH_INSTALL.md). The gallery images are in .github/assets.
+-->
 <div align="center">
 
 <a href="#gallery">
