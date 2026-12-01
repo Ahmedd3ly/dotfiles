@@ -34,8 +34,11 @@ body {
 }
 
 :root {
-  /* badges, alerts, mute/deafen: red as in stock Discord (Midnight: accent) */
+  /* badges, alerts, mute/deafen: red as in stock Discord (Midnight: accent),
+     with white text (Midnight's default is dark text-0) */
   --accent-new: var(--red-2);
+  --badge-text-default: #fff;
+  --badge-expressive-text-default: #fff;
 
   /* text, brightest to dimmest (text-0, on coloured elements, stays bg-4) */
   --text-1: #{{ theme.text }};
@@ -86,4 +89,10 @@ body {
   --purple-3: color-mix(in oklch, #{{ theme.mauve }}, black 12%);
   --purple-4: color-mix(in oklch, #{{ theme.mauve }}, black 18%);
   --purple-5: color-mix(in oklch, #{{ theme.mauve }}, black 24%);
+}
+
+/* Unread and mention counts that don't read the badge variables */
+[class*="numberBadge"],
+[class*="textBadge"] {
+  color: #fff !important;
 }

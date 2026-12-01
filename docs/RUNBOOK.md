@@ -252,10 +252,14 @@ Both take the desktop theme's own colours (its palette.json, the ones kitty
 uses), so they match the terminal in every theme:
 - Spotify: Spicetify theme `anubis` (~/.config/spicetify/Themes/anubis,
   tracked): Catppuccin's user.css and theme.js (symlinks, so Catppuccin's
-  layout) plus a color.ini matugen renders from the palette, one section per
-  theme id. theme-set runs `spicetify config current_theme anubis
-  color_scheme <id>`, `spicetify apply -n`, and restarts Spotify itself
-  (Spicetify's restart leaves it closed with spotify-launcher).
+  layout) plus a color.ini matugen renders from the palette into one fixed
+  section, [palette]. A switch runs `spicetify refresh` and `spotify-reload`,
+  which reloads Spotify's UI over Chromium's DevTools port: no restart.
+  ~/.config/spotify-launcher.conf (tracked) opens that port
+  (--remote-debugging-port=9222, localhost only; any local process can then
+  drive Spotify, fine on a single-user machine). A Spotify started without
+  it is restarted once instead (Spicetify's own restart leaves it closed
+  with spotify-launcher, so theme-set does it).
 - Discord: Midnight (refact0r/midnight-discord, MIT), which is recoloured
   through CSS variables; matugen fills them in quickCss.css.
 The one-time setup below is still manual.
@@ -276,7 +280,7 @@ mkdir -p ~/.config/spicetify/Themes && cp -r /tmp/cat-spice/catppuccin ~/.config
 mkdir -p ~/.config/spicetify/Extensions
 curl -fsSL https://raw.githubusercontent.com/rxri/spicetify-extensions/main/adblock/adblock.js -o ~/.config/spicetify/Extensions/adblock.js
 spicetify config extensions adblock.js
-spicetify config current_theme anubis color_scheme catppuccin-mocha   # anubis needs Themes/catppuccin + chezmoi apply + one wall-set
+spicetify config current_theme anubis color_scheme palette   # anubis needs Themes/catppuccin + chezmoi apply + one wall-set
 spicetify config inject_css 1 inject_theme_js 1 replace_colors 1 overwrite_assets 1
 spicetify backup apply
 ```

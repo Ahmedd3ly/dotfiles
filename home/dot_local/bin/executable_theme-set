@@ -52,33 +52,38 @@ $g gtk-theme    "$(jq -r .theme.gtk "$palette")"
 if pgrep -x Thunar >/dev/null; then thunar -q || true; fi
 
 # Spotify (Spicetify): theme "anubis" = Catppuccin's user.css + theme.js
-# (symlinks, tracked) with a color.ini matugen renders from this palette, one
-# section named after the theme id. A change needs `spicetify apply`, which
-# patches Spotify's own files. Spicetify's own restart kills Spotify and never
-# brings it back here (no `spotify` command, only spotify-launcher; tested),
-# so: apply -n (leaves Spotify running), then stop it and start
-# spotify-launcher when it was running. flock runs rapid switches in order;
-# -o keeps the lock fd out of the relaunched Spotify. Detached, so it
-# outlives this script. Same scheme already: nothing.
-# theme.js loads <scheme>/equalizer-animated-<accent>.gif from the theme's
-# assets, and spicetify can't copy a symlinked folder (tested), so Mocha's
-# GIFs are copied in once per theme id. Needs Themes/catppuccin installed
-# once (RUNBOOK, Apps). Log: $XDG_STATE_HOME/theme/spicetify.log
+# (symlinks, tracked) with color.ini rendered by matugen from this palette
+# into one fixed section, [palette]. First time: config + apply (patches
+# Spotify's files). After that a switch is `spicetify refresh` (rewrites the
+# colours in Spotify's files) and, when Spotify runs, spotify-reload (reloads
+# its UI over the DevTools port that ~/.config/spotify-launcher.conf opens):
+# no restart. Only a Spotify started without that port gets restarted:
+# Spicetify's own restart never brings it back here, so pkill +
+# spotify-launcher. flock -o: switches run in order, and the lock fd stays
+# out of a relaunched Spotify. theme.js loads palette/equalizer-*.gif from
+# the theme's assets; spicetify can't copy a symlinked folder, so Mocha's
+# GIFs are copied in once. Needs Themes/catppuccin (RUNBOOK, Apps).
+# Log: $XDG_STATE_HOME/theme/spicetify.log
 sp_dir="${XDG_CONFIG_HOME:-$HOME/.config}/spicetify"
 sp_ctp="$sp_dir/Themes/catppuccin"
 sp_own="$sp_dir/Themes/anubis"
 if command -v spicetify >/dev/null; then
     if [ -d "$sp_ctp" ] && [ -f "$sp_own/color.ini" ]; then
-        [ -d "$sp_own/assets/$id" ] || { mkdir -p "$sp_own/assets/$id" && cp -r "$sp_ctp/assets/mocha/." "$sp_own/assets/$id/"; } || true
+        [ -d "$sp_own/assets/palette" ] || { mkdir -p "$sp_own/assets/palette" && cp -r "$sp_ctp/assets/mocha/." "$sp_own/assets/palette/"; } || true
         setsid -f flock -o "$state/spicetify.lock" sh -c '
             ini_is() { grep -qE "^$1[[:space:]]*=[[:space:]]*$2\$" "$3" 2>/dev/null; }
-            ini_is current_theme anubis "$2" && ini_is color_scheme "$1" "$2" && exit 0
-            spicetify config current_theme anubis color_scheme "$1" && spicetify -n apply || exit 1
+            if ini_is current_theme anubis "$1" && ini_is color_scheme palette "$1"; then
+                spicetify -n refresh || exit 1
+            else
+                spicetify config current_theme anubis color_scheme palette && spicetify -n apply || exit 1
+            fi
             pgrep -x spotify >/dev/null || exit 0
+            spotify-reload && exit 0
+            echo "spotify-reload failed (no DevTools port): restarting Spotify"
             pkill -x spotify
             for _ in $(seq 50); do pgrep -x spotify >/dev/null || break; sleep 0.2; done
             setsid -f spotify-launcher >/dev/null 2>&1' \
-            sh "$id" "$sp_dir/config-xpui.ini" > "$state/spicetify.log" 2>&1
+            sh "$sp_dir/config-xpui.ini" > "$state/spicetify.log" 2>&1
     else
         notify-send -a theme "Spotify not themed" "needs $sp_ctp (RUNBOOK, Apps) and $sp_own/color.ini (wall-set)" || true
     fi
