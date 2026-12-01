@@ -1,4 +1,4 @@
-# Odoo dev (details: ~/Projects/odoo/README.md)
+# Odoo dev (details: ~/.config/odoo/README.md)
 #
 #   $ODOO_ROOT/versions/<x.0>/{odoo,enterprise}   shared upstream code, never edited
 #   $ODOO_ROOT/clients/<client>/                  one workspace per client:
