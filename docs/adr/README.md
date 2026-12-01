@@ -48,3 +48,4 @@ Why: records <the decision in one line>.
 | ADR | decision | status |
 |---|---|---|
 | [0001](0001-chezmoi-manages-home.md) | chezmoi manages the files in $HOME | accepted, 2026-11-22 |
+| [0002](0002-chezmoiroot-home.md) | `.chezmoiroot` points chezmoi at `home/` | accepted, 2026-11-30 |
