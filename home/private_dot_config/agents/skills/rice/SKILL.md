@@ -2,6 +2,13 @@
 name: rice
 description: Change or debug Ahmed's Hyprland desktop (bar, launcher, notifications, lock screen, colours, wallpapers, keybinds, window rules). Use for any request about how the desktop looks or behaves.
 ---
+<!--
+ █▀█ █ █▀▀ █▀▀
+ █▀▄ █ █▄▄ ██▄
+
+ Why: a map of how this desktop is built (files, reloads, colour layers, gotchas),
+ so an agent edits the right source file and reloads the right thing.
+-->
 
 # Rice: how this desktop is built
 
@@ -71,9 +78,10 @@ never a generated palette.* / accents.* file.
 ## Gotchas on this machine
 - AQ_DRM_DEVICES uses /dev/dri/intel-igpu and /dev/dri/nvidia-dgpu (udev
   symlinks); card numbers swap between boots.
-- DP-4 (NVIDIA) with HDR/colour management: atomic commits failed and the
-  picture went pink; both flags are -1. Root cause not isolated.
-- A requested mode must exist in availableModes; DP-4 has 164.84/120/59.95 Hz,
+- The G5 (NVIDIA) is DP-2 or DP-4 depending on the boot, so its rule matches
+  by description. HDR and wide colour are -1: on auto the driver sent HDR
+  metadata while Hyprland rendered SDR, commits failed and the picture went pink.
+- A requested mode must exist in availableModes; the G5 has 164.84/120/59.95 Hz,
   no 144.
 - On battery the dGPU is removed from the PCI bus (gpu-off.service), so
   nvidia-dgpu may not exist.

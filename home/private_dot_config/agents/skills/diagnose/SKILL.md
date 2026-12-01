@@ -2,6 +2,13 @@
 name: diagnose
 description: Diagnose a crash, failed unit or boot errors from a report made by `diag` (~/.cache/diag/*.md). Use when asked to diagnose, triage or explain a report there, a core dump, or errors in the journal.
 ---
+<!--
+ █▀▄ █ ▄▀█ █▀▀ █▄░█ █▀█ █▀ █▀▀
+ █▄▀ █ █▀█ █▄█ █░▀█ █▄█ ▄█ ██▄
+
+ Why: `diag` gathers a crash or boot failure into one report; this tells an agent
+ how to read it: facts first, read-only, never the core file's memory.
+-->
 
 # Diagnose a failure report
 

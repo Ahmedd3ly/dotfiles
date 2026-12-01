@@ -10,7 +10,8 @@
 
 Ahmed's Arch Linux laptop (MSI Creator Z16): Hyprland 0.55+ with the **Lua**
 config, uwsm from tty1 (no display manager), Btrfs + Timeshift + grub-btrfs.
-Intel iGPU drives eDP-1; the external Samsung G5 (DP-4) is wired to the RTX 4070.
+Intel iGPU drives eDP-1; the external Samsung G5 (DP-2 or DP-4, per boot) is
+wired to the RTX 4070.
 Ahmed is a software engineer (.NET, Python, Odoo): explain the why, skip basics.
 
 ## Safety (always)
