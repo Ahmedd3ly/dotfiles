@@ -53,3 +53,4 @@ Why: records <the decision in one line>.
 | [0004](0004-no-display-manager.md) | No display manager: tty1 autologin, hyprlock as the login screen | accepted, 2026-12-01 |
 | [0005](0005-uwsm-from-tty1.md) | uwsm starts Hyprland from the tty1 login shell (`exec`) | accepted, as built |
 | [0006](0006-matugen-over-wallbash.md) | matugen, not wallbash, derives the colours | accepted, as built |
+| [0007](0007-tlp-over-power-profiles-daemon.md) | TLP, not power-profiles-daemon, tunes power | accepted, as built |
