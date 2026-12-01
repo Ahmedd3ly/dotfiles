@@ -60,3 +60,4 @@ Why: records <the decision in one line>.
 | [0011](0011-four-gpu-profiles.md) | Four GPU profiles: intel, amd, nvidia, hybrid-intel-nvidia | accepted, 2026-11-29 |
 | [0012](0012-optional-groups.md) | Optional groups: dev and gaming default on, Odoo work off | accepted, 2026-11-29 |
 | [0013](0013-etc-layer-in-system.md) | The /etc layer lives in `system/`, installed by `system/apply` | accepted, 2026-11-30 |
+| [0014](0014-gpl-3-or-later.md) | GPL-3.0-or-later for the whole repo, with two exceptions | accepted, 2026-11-29 |
