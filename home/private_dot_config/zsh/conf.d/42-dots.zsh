@@ -1,4 +1,7 @@
-# dots: commit dotfiles only when home and the chezmoi repo agree, so no edit
+# █▀▄ █▀█ ▀█▀ █▀
+# █▄▀ █▄█ ░█░ ▄█
+#
+# Why: commit dotfiles only when home and the chezmoi repo agree, so no edit
 # is left un-captured for a later `chezmoi apply` to overwrite.
 #   dots          check + show what would be committed (changes nothing)
 #   dots "msg"    same check, then commit and push

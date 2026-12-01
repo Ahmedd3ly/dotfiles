@@ -1,1 +1,5 @@
+# ▀█ █▀ █░█ █▀█ █▀▀
+# █▄ ▄█ █▀█ █▀▄ █▄▄
+#
+# Why: interactive setup is split into conf.d/*.zsh, loaded in number order.
 for f in "$ZDOTDIR"/conf.d/*.zsh(N); do source "$f"; done

@@ -1,13 +1,7 @@
 #!/usr/bin/env zsh
-
-#! ██████╗░░█████╗░  ███╗░░██╗░█████╗░████████╗  ███████╗██████╗░██╗████████╗
-#! ██╔══██╗██╔══██╗  ████╗░██║██╔══██╗╚══██╔══╝  ██╔════╝██╔══██╗██║╚══██╔══╝
-#! ██║░░██║██║░░██║  ██╔██╗██║██║░░██║░░░██║░░░  █████╗░░██║░░██║██║░░░██║░░░
-#! ██║░░██║██║░░██║  ██║╚████║██║░░██║░░░██║░░░  ██╔══╝░░██║░░██║██║░░░██║░░░
-#! ██████╔╝╚█████╔╝  ██║░╚███║╚█████╔╝░░░██║░░░  ███████╗██████╔╝██║░░░██║░░░
-#! ╚═════╝░░╚════╝░  ╚═╝░░╚══╝░╚════╝░░░░╚═╝░░░  ╚══════╝╚═════╝░╚═╝░░░╚═╝░░░
-
-# .zshenv runs for EVERY zsh (scripts, zsh -c, login, interactive), so it only
-# sets environment. The interactive modules in conf.d/ are loaded once, by
-# .zshrc. Loading conf.d here as well ran everything twice per shell.
+# ▀█ █▀ █░█ █▀▀ █▄░█ █░█
+# █▄ ▄█ █▀█ ██▄ █░▀█ ▀▄▀
+#
+# Why: runs for EVERY zsh (scripts, zsh -c, login, interactive), so it only sets
+# environment (10-env). .zshrc loads all of conf.d, interactive shells only.
 [[ -r "$ZDOTDIR/conf.d/10-env.zsh" ]] && source "$ZDOTDIR/conf.d/10-env.zsh"

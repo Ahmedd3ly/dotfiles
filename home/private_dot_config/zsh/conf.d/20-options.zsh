@@ -1,3 +1,7 @@
+# █▀█ █▀█ ▀█▀ █ █▀█ █▄░█ █▀
+# █▄█ █▀▀ ░█░ █ █▄█ █░▀█ ▄█
+#
+# Why: history in XDG state, shared between shells; completion cache in XDG cache.
 HISTFILE="$HOME/.local/state/zsh/history"
 # zsh never creates the history file's directory; without it history is not saved.
 [[ -d ${HISTFILE:h} ]] || mkdir -p -- ${HISTFILE:h}

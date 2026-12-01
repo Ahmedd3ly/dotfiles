@@ -1,1 +1,6 @@
+# ▀█ █▀█ █▀█ █▀█ █▀▀ █ █░░ █▀▀
+# █▄ █▀▀ █▀▄ █▄█ █▀░ █ █▄▄ ██▄
+#
+# Why: logging in on tty1 starts Hyprland through uwsm (no display manager);
+# `uwsm check may-start` says no on other ttys and inside a session.
 if uwsm check may-start; then exec uwsm start hyprland.desktop; fi

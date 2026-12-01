@@ -1,11 +1,9 @@
 # █▄▀ █▀▀ █▄█ █▀
 # █░█ ██▄ ░█░ ▄█
 #
-# Why: emacs-style line editing, and the keys that zsh leaves unbound.
-# zsh picks vi mode by itself when $EDITOR/$VISUAL contains "vi" (nvim).
-# In vi mode the Delete key's sequence (ESC [ 3 ~) is read as Esc (normal
-# mode) followed by "~" (toggle case), which is why Delete capitalised the
-# line instead of deleting.
+# Why: emacs-style line editing, and the keys zsh leaves unbound. zsh picks vi
+# mode itself when $EDITOR contains "vi" (nvim), and there Delete (ESC [ 3 ~)
+# read as Esc then "~" (toggle case): it capitalised the line.
 bindkey -e
 
 # Sequences come from terminfo where it knows them (kitty sets TERM=xterm-kitty).
