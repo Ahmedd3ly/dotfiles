@@ -73,3 +73,4 @@ Why: records <the decision in one line>.
 | [0025](0025-screenshots.md) | Screenshots: Ahmed takes them; placeholder names stay | accepted, 2026-11-29 |
 | [0026](0026-no-off-machine-backup-yet.md) | Off-machine backup: not now | accepted, 2026-11-30 |
 | [0027](0027-wall-set-full-reload.md) | `wall-set` keeps the full `hyprctl reload` | accepted, 2026-11-30 |
+| [0028](0028-one-upgrade-path.md) | One upgrade path: `sysupdate` | accepted, 2026-11-30 |
