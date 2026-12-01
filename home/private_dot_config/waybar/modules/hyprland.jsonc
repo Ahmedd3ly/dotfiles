@@ -14,9 +14,9 @@
       "default": "󰐾",
       "empty": "󰐽"
     },
-    // 1-6 always shown, the same six on both bars ([] = every output). Each
-    // also needs persistent = true in Hyprland (monitors.lua). Avoid "*": 6,
-    // which makes six per monitor and gave the two bars different lists.
+    // 1-7 always shown, the same seven on both bars ([] = every output).
+    // Waybar draws them itself; Hyprland keeps none persistent (monitors.lua).
+    // Avoid "*": 7, which makes seven per monitor and splits the lists.
     "persistent-workspaces": {
       "1": [],
       "2": [],
