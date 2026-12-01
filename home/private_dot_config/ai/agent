@@ -1,2 +1,6 @@
-# Which AI engine `ai` runs (first non-comment line). Adapters: ~/.local/bin/ai
+# ▄▀█ █▀▀ █▀▀ █▄░█ ▀█▀
+# █▀█ █▄█ ██▄ █░▀█ ░█░
+#
+# Why: which AI engine `ai` runs, so switching is one word, not a script edit.
+# ai reads the first non-comment line; its adapters are in ~/.local/bin/ai.
 claude

@@ -1,3 +1,10 @@
+<!--
+█▀█ █▀▄ █▀█ █▀█
+█▄█ █▄▀ █▄█ █▄█
+
+Why: how the Odoo client workspaces are laid out and used (odoo-new, odoo, onv,
+odoo-lsconf in ~/.config/zsh/conf.d/45-odoo.zsh), deployed next to their templates.
+-->
 # Odoo client workspaces
 
 ```

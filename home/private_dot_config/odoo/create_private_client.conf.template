@@ -1,4 +1,8 @@
-; <client>: Odoo <version>, local dev only
+; █▀█ █▀▄ █▀█ █▀█   █▀▀ █▀█ █▄░█ █▀▀
+; █▄█ █▄▀ █▄█ █▄█   █▄▄ █▄█ █░▀█ █▀░
+;
+; Why: <client>'s Odoo <version> server, local dev only. odoo-new writes it from
+; ~/.config/odoo/client.conf.template, filling <client>, <version> and <vNN>.
 [options]
 addons_path = ~/Projects/odoo/versions/<version>/odoo/addons,~/Projects/odoo/versions/<version>/enterprise,~/Projects/odoo/clients/<client>/src
 data_dir = ~/.local/share/odoo/<vNN>
