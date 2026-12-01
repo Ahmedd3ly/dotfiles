@@ -1,3 +1,6 @@
+# █▄▄ ▄▀█ ▀█▀ ▀█▀ █▀▀ █▀█ █▄█
+# █▄█ █▀█ ░█░ ░█░ ██▄ █▀▄ ░█░
+#
 # Why: one pass of battery-notify per tick of battery-notify.timer.
 [Unit]
 Description=Notify when the battery is low

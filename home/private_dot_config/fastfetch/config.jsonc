@@ -1,18 +1,12 @@
 // █▀▀ ▄▀█ █▀ ▀█▀ █▀▀ █▀▀ ▀█▀ █▀▀ █░█
 // █▀░ █▀█ ▄█ ░█░ █▀░ ██▄ ░█░ █▄▄ █▀█
 //
-// Why: HyDE's two-box layout, trimmed, without its fastfetch.sh logo picker.
-// Built-in Arch ASCII logo: no image, no cache, works in a tty too.
-// Layout: splash quote, system box, user line, hardware box, palette.
-// Display order asc sorts by display name (built-in first on this machine).
-// Top line is Hyprland's own splash quote (hyprctl splash), the same source
-// HyDE uses; it changes once per Hyprland session.
-// Key colours are terminal colour names, so they come from kitty's Mocha
-// palette; nothing here needs a matugen template.
-// Icons are Nerd Font Material Design glyphs (U+F0xxx) only, so every key has
-// one. Names are padded to 8 by hand (not display.key.width, which eats the
-// separator), so colons and values line up across both boxes.
-// Runs on every new zsh (zsh/conf.d/95-fastfetch.zsh); ff re-runs it.
+// Why: HyDE's two-box layout, trimmed, with the built-in Arch logo (no image or
+// cache, works in a tty). Top line: Hyprland's splash, new each session. Runs in
+// every new zsh (95-fastfetch.zsh); ff re-runs it.
+// Key colours are terminal colour names, so they follow kitty's current palette.
+// Keys: Nerd Font MD glyphs, padded to 8 by hand (display.key.width eats the
+// separator) so both boxes line up. Display "order": asc puts the built-in panel first.
 {
   "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
   "logo": {

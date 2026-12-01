@@ -1,3 +1,6 @@
+# █▀▀ █▀█ ▄▀█ █▀ █░█
+# █▄▄ █▀▄ █▀█ ▄█ █▀█
+#
 # Why: one pass of crash-notify per change in the coredump directory.
 [Unit]
 Description=Notify about new core dumps
