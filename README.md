@@ -60,33 +60,80 @@ Why: the repo's front page: what Anubis is, how it looks, and where to start
 | 🎨 **Wallpaper-driven theme** | SUPER+Shift+T picks a theme (Catppuccin Mocha, Tokyo Night or Nordic Blue) for the neutrals; matugen derives the accents from that theme's wallpapers, so text is always readable. |
 | 🪟 **Polished, not heavy** | Blur, animations, fades to black on logout/reboot, a themed GRUB. All of it is cheap config. |
 | 🤖 **AI, my way** | `SUPER+Shift+Return` opens an agent. Crashes offer a one-click diagnosis. Swapping the engine is one line. |
-| 🔋 **Laptop-aware** | Idle power on battery cut from 36.8 W to 17.5 W. The NVIDIA GPU is unplugged from the bus on battery boots. Game mode on SUPER+G or a click on the bar. |
-| 🛟 **Safe to break** | Btrfs snapshots bootable from GRUB, `/etc` in etckeeper, every dotfile change previewed with `chezmoi diff`. |
+| 🔋 **Laptop-aware** | Idle power on battery cut from 36.8 W to 17.5 W on my laptop ([how](docs/POWER.md)). The NVIDIA GPU is unplugged from the bus on battery boots. Game mode on SUPER+G or a click on the bar. |
+| 🛟 **Safe to break** | Btrfs snapshots bootable from GRUB, `/etc` tracked in the repo and in etckeeper, every change previewed (`chezmoi diff`, `system/apply`). |
 | 📜 **Every line explained** | Each file starts with a banner and a `Why:` line. One concern per file. Nothing in `$HOME`'s root. |
+
+## What it is
+
+One repo that rebuilds the whole machine: the desktop in `$HOME` (chezmoi), the
+`/etc` layer (`system/`), the package lists (`packages/`), and the docs that
+take a blank disk to this desktop. It is machine-generic: `chezmoi init` asks
+once for the GPU (Intel, AMD, NVIDIA or hybrid Intel + NVIDIA), CPU vendor,
+laptop or not, and the optional parts (dev tools, gaming, Odoo work). My own
+laptop, an MSI Creator Z16, is an opt-in overlay on top
+([docs/hosts/z16.md](docs/hosts/z16.md)).
 
 ## Get it
 
 | Step | Where |
 |---|---|
-| 1. Bare metal → Arch with Btrfs, zram and Timeshift | [**ARCH_INSTALL.md**](install/ARCH_INSTALL.md) |
-| 2. Packages and dotfiles | ARCH_INSTALL.md, Phases 5 and 7 (`packages/lists`, `chezmoi apply`) |
-| 3. GRUB theme, autologin, AI agent, app themes | [**RUNBOOK.md**](docs/RUNBOOK.md) |
+| 1. Blank disk → Arch with Btrfs, zram, Timeshift → profile, packages, `/etc`, dotfiles | [**install/ARCH_INSTALL.md**](install/ARCH_INSTALL.md) |
+| 2. Finish the machine: the fresh-machine checklist | [**docs/RUNBOOK.md**](docs/RUNBOOK.md) |
+| 3. Understand it | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
 
-> Made for one laptop (MSI Creator Z16, Intel + NVIDIA) and one monitor (Samsung G5).
-> Borrow freely, but expect to adapt the monitor template (`home/.chezmoitemplates/hypr/monitors-z16.lua`) and the GPU setup.
+## A 5-minute tour
+
+1. **Boot.** GRUB waits 2 s (a submenu lists every Timeshift snapshot), tty1
+   logs in by itself and the first screen is the lock screen. Type your password.
+2. **Find your way.** `SUPER+Return` opens a terminal, `SUPER+A` the launcher,
+   and `SUPER+grave` (the key left of 1) every key binding, searchable, read
+   live from Hyprland.
+3. **Recolour everything.** `SUPER+Shift+T` picks a theme (Catppuccin Mocha,
+   Tokyo Night, Nordic Blue), `SUPER+Shift+W` a wallpaper. Terminal, menus,
+   borders, GTK, notifications, Spotify and Discord follow; the bar and the
+   lock screen keep their Mocha base. How: [docs/THEMING.md](docs/THEMING.md).
+4. **Update safely.** Click the bar's update icon (or run `sysup`): it lists
+   what is pending and takes a snapshot first when a kernel, driver or
+   Hyprland package is in the batch.
+5. **Break something on purpose.** When a program crashes, a notification
+   offers *Diagnose*: a facts report opens in the AI agent, read-only
+   (`SUPER+Shift+Return` opens the agent any time).
+6. **See the machine as code.** `chezmoi diff` shows any drift in `$HOME`,
+   `~/.local/share/chezmoi/system/apply` any drift in `/etc`, and
+   `~/.local/share/chezmoi/scripts/lint` checks the whole repo.
+
+## Map of this repo
+
+```
+.
+├── home/                  chezmoi source state (.chezmoiroot = home): everything in $HOME
+│   ├── .chezmoi.toml.tmpl     the host profile questions
+│   ├── .chezmoitemplates/     per-machine fragments (monitors)
+│   ├── private_dot_config/    ~/.config: hypr, waybar, rofi, mako, kitty, zsh, matugen, themes, nvim…
+│   └── dot_local/             ~/.local: bin (the scripts), lib, share (fonts)
+├── system/                /etc files at their real paths, installed by system/apply
+│   ├── common/                every machine
+│   └── hosts/z16/             the MSI Creator Z16 overlay
+├── packages/              one list per profile part, a reason on every line
+├── install/               ARCH_INSTALL.md, first-launch.sh (hybrid-GPU udev names)
+├── docs/                  RUNBOOK, ARCHITECTURE, THEMING, POWER, SECURE-BOOT, hosts/, adr/, reviews/
+├── scripts/lint           every check CI runs
+├── AGENTS.md              rules for changing this repo (CLAUDE.md links to it)
+└── LICENSE, NOTICE        GPL-3.0-or-later; what came from HyDE
+```
 
 <details>
 <summary><b>⌨️ The keys I use most</b></summary>
 <br>
 
-`SUPER+`` ` `` shows every binding, searchable, built live from Hyprland.
-
 | Keys | Action | Keys | Action |
 |---|---|---|---|
 | `SUPER+Return` | Terminal | `SUPER+A` | Launcher |
 | `SUPER+Shift+Return` | AI agent | `SUPER+Shift+W` | Wallpaper + recolour |
-| `SUPER+V` | Clipboard history | `SUPER+Shift+S` | Screenshot (to clipboard) |
-| `SUPER+L` | Lock | `Ctrl+Alt+Del` | Power tiles |
+| `SUPER+V` | Clipboard history | `SUPER+Shift+S` | Screenshot of a region |
+| `SUPER+L` | Lock | `Ctrl+Alt+Del` | Power menu |
+| `SUPER+G` | Game mode | `SUPER+Shift+R` | Record the screen |
 
 </details>
 
@@ -96,43 +143,51 @@ Why: the repo's front page: what Anubis is, how it looks, and where to start
 
 Hyprland (Lua config) · uwsm · hyprlock · hypridle · hyprsunset · waybar · rofi · mako ·
 awww · matugen · kitty · zsh · starship · fastfetch · Thunar · Firefox · chezmoi ·
-etckeeper · Timeshift · Claude Code (behind an engine-neutral `ai` wrapper).
-Every package and why it's here: [`packages/`](packages/README.md), one list per profile part (base, core, desktop, CPU, GPU, laptop, dev, gaming, Odoo work).
+etckeeper · Timeshift · TLP · sbctl · Claude Code (behind an engine-neutral `ai` wrapper).
+Every package and why it's here: [`packages/`](packages/README.md). Every
+decision and why: [`docs/adr/`](docs/adr/README.md).
 
 </details>
 
-<details>
-<summary><b>⚖️ Honest notes</b></summary>
-<br>
+## Honest notes
 
-**Good at:** reproducibility (one repo, reviewed diffs), a small readable surface,
-contrast-safe theming, measured power tuning, cheap recovery.
+**Good at:** rebuilding from one repo with reviewed diffs, a small readable
+surface, contrast-safe theming, measured power tuning ([docs/POWER.md](docs/POWER.md)),
+cheap recovery ([docs/RUNBOOK.md](docs/RUNBOOK.md#recovery)).
 
-**Not yet:**
-- Hardware-specific: monitor modes, the hybrid GPU and the power tweaks assume this laptop.
-- HDR is forced off on the NVIDIA-wired monitor: the driver sent HDR metadata while
-  Hyprland rendered SDR, and the screen went pink.
-- Battery stops improving at package C-state PC3; cause not found.
-- Hyprland's Lua API is young, so updates get a `hyprctl configerrors` check.
-- Snapshots live on the same disk, and wallpapers aren't in the repo.
-- `$HOME` is clean except for what upstream hard-codes: Steam's `.steam`,
+**Limits:**
+- **Never rehearsed end to end.** The install has not been run from a blank
+  disk in its current order, and only the hybrid Intel + NVIDIA profile runs on
+  real hardware; the Intel, AMD and NVIDIA profiles are checked by rendering
+  and `pacman -Si` only ([ADR 0024](docs/adr/0024-vm-rehearsal-later.md)).
+- **The power numbers are one laptop's.** The 17.5 W, gpu-off and the TLP caps
+  belong to the Z16 overlay; another machine gets none of it.
+- **HDR is off on the G5**: the driver sent HDR metadata while Hyprland rendered
+  SDR and the screen went pink. Root cause not found.
+- **Battery stops improving at package C-state PC3**; cause not found.
+- **Security trade-offs**, accepted on a single-owner laptop: tty1 autologin with
+  hyprlock as the only gate, no disk encryption, Discord's theme imported from
+  GitHub on every start ([ADR 0004](docs/adr/0004-no-display-manager.md)).
+- **No off-machine backup**: snapshots live on the same disk
+  ([ADR 0026](docs/adr/0026-no-off-machine-backup-yet.md)).
+- **Hyprland's Lua API is young**, so Hyprland updates get a snapshot and a
+  `hyprctl configerrors` check.
+- **`$HOME` is clean except for what upstream hard-codes**: Steam's `.steam`,
   `.steampath`, `.steampid`, `.pki` from the old Chromium inside Steam and
   Heroic, and `.dotnet` (the .NET runtime's per-user certificate store, which
   ignores `DOTNET_CLI_HOME`). A fake-HOME wrapper could hide the Steam ones, but
   would move native games' saves.
-- The full rebuild hasn't been rehearsed in a VM yet.
-
-</details>
+- **The screenshots above are placeholders** until I capture real ones.
 
 <details>
 <summary><b>🗺️ Next</b></summary>
 <br>
 
 - [ ] Rebuild test in a VM, then fix whatever the docs got wrong
-- [ ] Bootstrap script for the dotfiles steps, with a dry run
 - [ ] Off-machine backups
-- [x] CI: shellcheck, Lua and JSON lint on every push (`scripts/lint`)
 - [ ] Real screenshots and GIFs in place of the placeholders above
+- [x] CI: shellcheck, Lua and JSON lint on every push (`scripts/lint`)
+- [x] `/etc` and power setup in the repo (`system/`)
 
 </details>
 
