@@ -1,15 +1,15 @@
 /* ▀█▀ █░█ █░█ █▄░█ ▄▀█ █▀█
  * ░█░ █▀█ █▄█ █░▀█ █▀█ █▀▄
  *
- * Why: Thunar in the bar's and rofi's style: no divider lines, rounded accent
- * selection. Named colours (palette.css, accents.css), so it follows theme and wallpaper.
- * Selectors use Thunar's "thunar" class; inspect with GTK_DEBUG=interactive thunar.
+ * Why: Thunar in the bar's and rofi's style: darker sidebar, no divider lines,
+ * rounded accent selection. Named colours (palette.css, accents.css), so it follows
+ * theme and wallpaper. Inspect the "thunar" class with GTK_DEBUG=interactive thunar.
  */
 
-/* Sidebar: the theme's sidebar colour, no border */
+/* Sidebar: a step darker than the grid (both are mantle; Mocha: #12121c ~ crust) */
 .thunar .sidebar,
 .thunar .sidebar .view {
-    background-color: @sidebar_bg_color;
+    background-color: shade(@sidebar_bg_color, 0.75);
     border: none;
 }
 
