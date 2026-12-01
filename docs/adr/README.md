@@ -61,3 +61,4 @@ Why: records <the decision in one line>.
 | [0012](0012-optional-groups.md) | Optional groups: dev and gaming default on, Odoo work off | accepted, 2026-11-29 |
 | [0013](0013-etc-layer-in-system.md) | The /etc layer lives in `system/`, installed by `system/apply` | accepted, 2026-11-30 |
 | [0014](0014-gpl-3-or-later.md) | GPL-3.0-or-later for the whole repo, with two exceptions | accepted, 2026-11-29 |
+| [0015](0015-three-dark-themes.md) | Three dark themes; the bar and lock screen stay Mocha | accepted, 2026-11-29 |
