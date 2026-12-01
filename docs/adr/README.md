@@ -1,0 +1,49 @@
+<!--
+▄▀█ █▀▄ █▀█
+█▀█ █▄▀ █▀▄
+
+Why: one decision per file, written once, so a choice is never re-argued from
+memory or undone by someone who didn't know why it was made.
+-->
+# Architecture decision records
+
+An ADR records one decision: what forced it, what was chosen, and what that
+costs. It never changes after it is accepted. To change a decision, write a new
+ADR that supersedes the old one, and set the old one's status to
+`superseded by NNNN`.
+
+## Writing one
+
+Copy the template, take the next number, and add a line to the index below in
+the same commit. Each claim names a file or a command, like every other doc here.
+
+```markdown
+<!--
+▄▀█ █▀▄ █▀█
+█▀█ █▄▀ █▀▄
+
+Why: records <the decision in one line>.
+-->
+# NNNN. <Decision as a sentence>
+
+- Status: accepted <date> (<source: DECISIONS item, review id, PLAN answer>)
+- Related: <other ADR numbers>
+
+## Context
+<What forced a choice. Facts, with their source.>
+
+## Decision
+<What was chosen, precisely enough to check.>
+
+## Consequences
+<What it costs and what follows from it, good and bad.>
+
+## Evidence
+- <files that implement it>
+- Check: <a command and its expected output>
+```
+
+## Index
+
+| ADR | decision | status |
+|---|---|---|
