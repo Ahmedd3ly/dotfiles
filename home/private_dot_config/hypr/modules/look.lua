@@ -20,7 +20,7 @@ end
 local ok, accent = pcall(require, 'modules.accents')
 if not ok or type(accent) ~= 'table' then
     accent = {
-        active   = { colors = { "rgba(ca9ee6ff)", "rgba(f2d5cfff)" }, angle = 45 }, -- mauve -> rosewater
+        active   = { colors = { "rgba(cba6f7ff)", "rgba(f5e0dcff)" }, angle = 45 }, -- mauve -> rosewater
         inactive = { colors = { "rgba(b4befecc)", "rgba(6c7086cc)" }, angle = 45 }, -- lavender -> overlay0
     }
 end

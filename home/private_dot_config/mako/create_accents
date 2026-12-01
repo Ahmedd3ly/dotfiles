@@ -8,6 +8,6 @@
 # Seed: stock Mocha accent, written by chezmoi only if this file is missing.
 # matugen overwrites it from ~/.config/matugen/templates/mako-accents
 # on every wall-set; edits here are overwritten.
-border-color=#ca9ee6
+border-color=#cba6f7
 # Progress fill (the osd popup level): the accent at 40%, over the background.
-progress-color=over #ca9ee666
+progress-color=over #cba6f766
