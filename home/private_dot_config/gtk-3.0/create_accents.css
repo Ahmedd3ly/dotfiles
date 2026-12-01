@@ -9,7 +9,8 @@
  * Seed: stock Mocha accents, written by chezmoi only if this file is missing.
  * matugen overwrites it from ~/.config/matugen/templates/gtk-accents.css
  * on every wall-set; edits here are overwritten.
+ * Why: GTK apps' accent from the wallpaper; gtk.css imports it after palette.css.
  */
-@define-color accent_color          #cba6f7;
-@define-color accent_bg_color       #cba6f7;
-@define-color accent_fg_color       #11111b;
+@define-color accent_color          #cba6f7;   /* links, checks, focus */
+@define-color accent_bg_color       #cba6f7;   /* selection, suggested buttons */
+@define-color accent_fg_color       #11111b;   /* text on the accent */

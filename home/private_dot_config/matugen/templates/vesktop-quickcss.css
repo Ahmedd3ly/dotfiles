@@ -13,17 +13,12 @@
 /* ======================================================================
    Vesktop Quick CSS
    ======================================================================
-   Why: Discord in the current desktop theme's colours ({{ theme.name }};
-   theme-pick, SUPER+Shift+T), the same palette.json kitty uses. Midnight
-   (refact0r/midnight-discord, MIT) is built to be recoloured through
-   variables, so this file only sets those; Catppuccin's Discord CSS has its
-   colours baked in. Midnight keeps fonts/layout on body and colours on
-   :root, so these do the same, after the @import (which must stay first):
-   on :root, its accent and status variables then resolve to these colours.
-   Fonts: Noto Naskh Arabic in Discord's stacks. Chromium falls back per
-   character with the app locale (en), so the fontconfig rule for lang=ar
-   (fontconfig/conf.d/60-arabic-naskh.conf) never fires here. Naming Naskh
-   right after gg sans keeps gg sans for Latin and sends Arabic to Naskh. */
+   Why: Discord in the current theme's colours ({{ theme.name }}), the same
+   palette.json kitty uses. Midnight (refact0r/midnight-discord, MIT) is built to
+   be recoloured through variables, so this only sets those, after its @import
+   (which must stay first): fonts on body, colours on :root, as Midnight does.
+   Fonts: Noto Naskh Arabic right after gg sans. Chromium picks fallbacks by the
+   app locale (en), so fontconfig's lang=ar rule never fires; this sends Arabic to Naskh. */
 @import url("https://raw.githubusercontent.com/refact0r/midnight-discord/master/themes/midnight.theme.css");
 
 body {
@@ -34,12 +29,9 @@ body {
 }
 
 :root {
-  /* badges, alerts, mute/deafen: red as in stock Discord (Midnight: accent),
-     with white text (Midnight's default is dark text-0). The palette reds are
-     pastel (white on Mocha's red is 2.3:1), so this keeps the theme's red hue
-     at stock Discord's lightness and chroma (#da373c is oklch 0.59 0.20):
-     white on it is 4.7:1 in all three themes. Discord-only; the palette and
-     every other app keep their red. */
+  /* badges, alerts, mute/deafen: stock Discord's red, white text. Palette reds
+     are pastel (white on Mocha's: 2.3:1), so this keeps the theme's hue at
+     #da373c's lightness and chroma (oklch 0.59 0.20): 4.7:1 in all three themes. */
   --badge-red: oklch(from #{{ theme.red }} 0.58 0.19 h);
   --accent-new: var(--badge-red);
   --badge-text-default: #fff;

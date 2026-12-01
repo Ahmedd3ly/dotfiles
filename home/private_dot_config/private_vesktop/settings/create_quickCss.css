@@ -14,35 +14,82 @@
 /* ======================================================================
    Vesktop Quick CSS
    ======================================================================
-   Why: the Catppuccin flavour of the current desktop theme (mocha;
-   theme-pick, SUPER+Shift+T), plus Noto Naskh Arabic in Discord's
-   font stacks. Chromium falls back per character with the app locale
-   (en), so the fontconfig rule for lang=ar (fontconfig/conf.d/
-   60-arabic-naskh.conf) never fires here. Naming Naskh right after
-   gg sans keeps gg sans for Latin and sends Arabic to Naskh.
-   Note: the @import must stay the first rule. */
-@import url("https://catppuccin.github.io/discord/dist/catppuccin-mocha.theme.css");
+   Why: Discord in the current theme's colours (Catppuccin Mocha), the same
+   palette.json kitty uses. Midnight (refact0r/midnight-discord, MIT) is built to
+   be recoloured through variables, so this only sets those, after its @import
+   (which must stay first): fonts on body, colours on :root, as Midnight does.
+   Fonts: Noto Naskh Arabic right after gg sans. Chromium picks fallbacks by the
+   app locale (en), so fontconfig's lang=ar rule never fires; this sends Arabic to Naskh. */
+@import url("https://raw.githubusercontent.com/refact0r/midnight-discord/master/themes/midnight.theme.css");
 
-:root {
+body {
+  --font: ''; /* Discord's own font (gg sans), so the stacks below apply */
   --font-primary: "gg sans", "Noto Naskh Arabic", "Noto Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-display: "gg sans", "Noto Naskh Arabic", "Noto Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-headline: "ABC Ginto Nord", "gg sans", "Noto Naskh Arabic", "Noto Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 
-/* Dark flavours only (the selector is .theme-dark).
-   Red: Mocha's pastel red (#f38ba8) behind light text is ~1.6:1, so
-   badges and danger buttons wash out. Backgrounds use Latte red with
-   white text (5.4:1); red text/icons on dark keep the pastel (7:1).
-   Same selector as the theme so these win on source order. */
-.visual-refresh.theme-dark,
-.visual-refresh .theme-dark {
-  --qc-red-bg: #d20f39;
-  --badge-notification-background: var(--qc-red-bg);
-  --background-feedback-notification: var(--qc-red-bg);
-  --status-danger: var(--qc-red-bg);
-  --notice-background-critical: var(--qc-red-bg);
-  --control-critical-primary-background-default: var(--qc-red-bg);
+:root {
+  /* badges, alerts, mute/deafen: stock Discord's red, white text. Palette reds
+     are pastel (white on Mocha's: 2.3:1), so this keeps the theme's hue at
+     #da373c's lightness and chroma (oklch 0.59 0.20): 4.7:1 in all three themes. */
+  --badge-red: oklch(from #f38ba8 0.58 0.19 h);
+  --accent-new: var(--badge-red);
+  --badge-text-default: #fff;
+  --badge-expressive-text-default: #fff;
+
+  /* text, brightest to dimmest (text-0, on coloured elements, stays bg-4) */
+  --text-1: #cdd6f4;
+  --text-2: #cdd6f4;
+  --text-3: #bac2de;
+  --text-4: #7f849c;
+  --text-5: #6c7086;
+
+  /* backgrounds: bg-4 is the main one, kitty's background */
+  --bg-1: #45475a;
+  --bg-2: #313244;
+  --bg-3: #181825;
+  --bg-4: #1e1e2e;
+  --hover: color-mix(in srgb, #9399b2, transparent 90%);
+  --active: color-mix(in srgb, #9399b2, transparent 80%);
+  --active-2: color-mix(in srgb, #9399b2, transparent 70%);
+  --message-hover: color-mix(in srgb, #11111b, transparent 80%);
+  --button-border: color-mix(in srgb, #cdd6f4, transparent 90%);
+
+  /* colour families: shade 1 is the palette colour, 2-5 step darker
+     (Midnight's own steps are 5% lightness apart); accents use blue */
+  --red-1: #f38ba8;
+  --red-2: color-mix(in oklch, #f38ba8, black 6%);
+  --red-3: color-mix(in oklch, #f38ba8, black 12%);
+  --red-4: color-mix(in oklch, #f38ba8, black 18%);
+  --red-5: color-mix(in oklch, #f38ba8, black 24%);
+
+  --green-1: #a6e3a1;
+  --green-2: color-mix(in oklch, #a6e3a1, black 6%);
+  --green-3: color-mix(in oklch, #a6e3a1, black 12%);
+  --green-4: color-mix(in oklch, #a6e3a1, black 18%);
+  --green-5: color-mix(in oklch, #a6e3a1, black 24%);
+
+  --blue-1: #89b4fa;
+  --blue-2: color-mix(in oklch, #89b4fa, black 6%);
+  --blue-3: color-mix(in oklch, #89b4fa, black 12%);
+  --blue-4: color-mix(in oklch, #89b4fa, black 18%);
+  --blue-5: color-mix(in oklch, #89b4fa, black 24%);
+
+  --yellow-1: #f9e2af;
+  --yellow-2: color-mix(in oklch, #f9e2af, black 6%);
+  --yellow-3: color-mix(in oklch, #f9e2af, black 12%);
+  --yellow-4: color-mix(in oklch, #f9e2af, black 18%);
+  --yellow-5: color-mix(in oklch, #f9e2af, black 24%);
+
+  --purple-1: #cba6f7;
+  --purple-2: color-mix(in oklch, #cba6f7, black 6%);
+  --purple-3: color-mix(in oklch, #cba6f7, black 12%);
+  --purple-4: color-mix(in oklch, #cba6f7, black 18%);
+  --purple-5: color-mix(in oklch, #cba6f7, black 24%);
 }
+
+/* Unread and mention counts that don't read the badge variables */
 [class*="numberBadge"],
 [class*="textBadge"] {
   color: #fff !important;

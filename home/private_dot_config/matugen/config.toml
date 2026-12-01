@@ -1,24 +1,14 @@
 # █▀▄▀█ ▄▀█ ▀█▀ █░█ █▀▀ █▀▀ █▄░█
 # █░▀░█ █▀█ ░█░ █▄█ █▄█ ██▄ █░▀█
 #
-# Why: theme + wallpaper -> every colour. matugen fills the templates in
-# ./templates and writes small files per app: palette.* (the current
-# theme's neutrals, from {{ theme.* }}) and accents.* (from the wallpaper).
-# Waybar and hyprlock have no palette: they stay Mocha in every theme, and
-# their accent templates use colors.*.dark.
-# Outputs are generated, never hand-edited (seeded once by chezmoi).
-# wall-set runs this with the theme's mode and palette:
-#   matugen image <img> -m <light|dark> --import-json ~/.config/themes/<id>/palette.json
-# and sets the wallpaper with awww; matugen itself never touches it.
-# Scheme: tonal-spot (default). Dark: accents land at ~9.6:1 on Mocha base
-# (tested on boat, forest, rain_world). Every theme is dark (theme.mode);
-# text on an accent always uses matugen's on_* role.
-# No post_hooks: matugen does not run a hook only after ALL templates are
-# written, so an app reading two outputs (palette + accents) could reload
-# half-done (seen with mako). wall-set reloads kitty, waybar, mako and
-# Hyprland once, after both matugen runs have exited.
-# Relative paths resolve from this file's folder.
-# Run by hand: wall-set <wallpaper>  (passes the theme flags)
+# Why: theme + wallpaper -> every app's colours. wall-set runs
+#   matugen image <img> -m <mode> --import-json ~/.config/themes/<id>/palette.json
+# palette.* outputs take the theme's neutrals ({{ theme.* }}), accents.* the
+# wallpaper. Waybar and hyprlock have no palette: Mocha always, accents from .dark.
+# Every theme is dark; text on an accent uses matugen's on_* role. Outputs are
+# generated: edit ./templates (paths here are relative to this folder).
+# No post_hooks: they fire per template, so an app reading palette + accents
+# could reload half-written (seen with mako). wall-set reloads after matugen exits.
 
 [config]
 # 0 = most dominant colour. Also stops v4's interactive picker, which fails
@@ -61,10 +51,8 @@ output_path = "../hypr/hyprlock-accents.conf"
 # no hook: hyprlock reads its config each time it locks
 
 # ---- Theme neutrals (theme-pick / theme-set) --------------------------------
-# These read only {{ theme.* }}: the palette.json that wall-set passes with
-# --import-json (~/.config/themes/<id>/). Each output is seeded once with
-# Mocha by chezmoi (create_*), so apps load before the first wall-set.
-# Reloads: none here; wall-set reloads every app after matugen exits.
+# These read only {{ theme.* }} (palette.json). chezmoi seeds each with the Mocha
+# render (create_*), except hypr's palette.lua: look.lua starts without it.
 
 [templates.kitty-palette]
 input_path = "./templates/kitty-palette.conf"
