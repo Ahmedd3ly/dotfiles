@@ -1,8 +1,7 @@
 -- ▄▀█ █▀█ █▀█ █▀
 -- █▀█ █▀▀ █▀▀ ▄█
 --
--- Why: default programs, defined once and required by binds (and later
--- autostart). Plain values, no environment lookups.
+-- Why: default programs, defined once; binds.lua requires them.
 
 return {
     terminal    = "kitty",

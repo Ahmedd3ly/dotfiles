@@ -1,4 +1,8 @@
--- Popin Soft: Soft popin with md3 easing by End4.
+-- █▀▀ █▄░█ █▀▄ █░█
+-- ██▄ █░▀█ █▄▀ ▀▀█
+--
+-- Why: a preset for anim-pick (SUPER+Shift+A).
+-- Popin Soft: soft popin with Material 3 easing, by End4.
 -- Ported from HyDE (GPL-3.0), https://github.com/HyDE-Project/HyDE/tree/master/Configs/.local/share/hypr/lua/animations/end4.lua
 -- Change: duration-scale multiplier removed (speeds are literal).
 

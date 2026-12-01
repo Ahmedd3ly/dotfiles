@@ -1,4 +1,8 @@
--- Fast: Snappy, low-latency feel for quick transitions.
+-- █▀▀ ▄▀█ █▀ ▀█▀
+-- █▀░ █▀█ ▄█ ░█░
+--
+-- Why: a preset for anim-pick (SUPER+Shift+A).
+-- Fast: snappy, low-latency transitions.
 -- Ported from HyDE (GPL-3.0), https://github.com/HyDE-Project/HyDE/tree/master/Configs/.local/share/hypr/lua/animations/fast.lua
 -- Change: duration-scale multiplier removed (speeds are literal).
 

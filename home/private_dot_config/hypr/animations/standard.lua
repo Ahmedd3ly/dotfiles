@@ -1,4 +1,8 @@
--- Standard: Standard animation profile for Hyprland
+-- █▀ ▀█▀ ▄▀█ █▄░█ █▀▄ ▄▀█ █▀█ █▀▄
+-- ▄█ ░█░ █▀█ █░▀█ █▄▀ █▀█ █▀▄ █▄▀
+--
+-- Why: a preset for anim-pick (SUPER+Shift+A).
+-- Standard, HyDE's standard profile; the default here.
 -- Ported from HyDE (GPL-3.0), https://github.com/HyDE-Project/HyDE/tree/master/Configs/.local/share/hypr/lua/animations/standard.lua
 -- Change: duration-scale multiplier removed (speeds are literal).
 

@@ -1,8 +1,12 @@
--- Disabled (No Animations): Disable all animations
+-- █▀▄ █ █▀ ▄▀█ █▄▄ █░░ █▀▀
+-- █▄▀ █ ▄█ █▀█ █▄█ █▄▄ ██▄
+--
+-- Why: a preset for anim-pick (SUPER+Shift+A).
+-- Disabled: no animations at all.
 -- Ported from HyDE (GPL-3.0), https://github.com/HyDE-Project/HyDE/tree/master/Configs/.local/share/hypr/lua/animations/00-disable.lua
 -- Change: duration-scale multiplier removed (speeds are literal).
 
--- Note: We are required to disbale them explicitly.
+-- HyDE's note: each leaf has to be disabled explicitly.
 hl.animation({leaf = "global", enabled = false})
 hl.animation({leaf = "windows", enabled = false})
 hl.animation({leaf = "windowsIn", enabled = false})

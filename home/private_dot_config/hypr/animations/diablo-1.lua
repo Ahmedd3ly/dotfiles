@@ -1,4 +1,8 @@
--- Vertical Bounce: Diablo-1 animation profile for Hyprland
+-- █▀▄ █ ▄▀█ █▄▄ █░░ █▀█ ▄▄ ▄█
+-- █▄▀ █ █▀█ █▄█ █▄▄ █▄█ ░░ ░█
+--
+-- Why: a preset for anim-pick (SUPER+Shift+A).
+-- Vertical Bounce (HyDE's Diablo-1).
 -- Ported from HyDE (GPL-3.0), https://github.com/HyDE-Project/HyDE/tree/master/Configs/.local/share/hypr/lua/animations/diablo-1.lua
 -- Change: duration-scale multiplier removed (speeds are literal).
 

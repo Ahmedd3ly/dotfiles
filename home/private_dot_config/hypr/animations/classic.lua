@@ -1,4 +1,8 @@
--- Classic: Classic animation configuration from Hyde
+-- █▀▀ █░░ ▄▀█ █▀ █▀ █ █▀▀
+-- █▄▄ █▄▄ █▀█ ▄█ ▄█ █ █▄▄
+--
+-- Why: a preset for anim-pick (SUPER+Shift+A).
+-- Classic, HyDE's classic animations.
 -- Ported from HyDE (GPL-3.0), https://github.com/HyDE-Project/HyDE/tree/master/Configs/.local/share/hypr/lua/animations/classic.lua
 -- Change: duration-scale multiplier removed (speeds are literal).
 

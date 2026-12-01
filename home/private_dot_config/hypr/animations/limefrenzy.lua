@@ -1,4 +1,8 @@
--- Lime Frenzy: Playful popin with slight overshoot by LimeFrenzy
+-- █░░ █ █▀▄▀█ █▀▀ █▀▀ █▀█ █▀▀ █▄░█ ▀█ █▄█
+-- █▄▄ █ █░▀░█ ██▄ █▀░ █▀▄ ██▄ █░▀█ █▄ ░█░
+--
+-- Why: a preset for anim-pick (SUPER+Shift+A).
+-- Lime Frenzy: playful popin with a slight overshoot.
 -- Ported from HyDE (GPL-3.0), https://github.com/HyDE-Project/HyDE/tree/master/Configs/.local/share/hypr/lua/animations/limefrenzy.lua
 -- Change: duration-scale multiplier removed (speeds are literal).
 

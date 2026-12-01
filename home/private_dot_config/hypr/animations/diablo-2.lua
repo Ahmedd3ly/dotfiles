@@ -1,4 +1,8 @@
--- Popin Punch: Diablo-2 animation profile for Hyprland
+-- █▀▄ █ ▄▀█ █▄▄ █░░ █▀█ ▄▄ ▀█
+-- █▄▀ █ █▀█ █▄█ █▄▄ █▄█ ░░ █▄
+--
+-- Why: a preset for anim-pick (SUPER+Shift+A).
+-- Popin Punch (HyDE's Diablo-2).
 -- Ported from HyDE (GPL-3.0), https://github.com/HyDE-Project/HyDE/tree/master/Configs/.local/share/hypr/lua/animations/diablo-2.lua
 -- Change: duration-scale multiplier removed (speeds are literal).
 

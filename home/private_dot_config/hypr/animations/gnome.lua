@@ -1,4 +1,8 @@
--- GNOME Spring: Spring-based, GNOME-like behavior using the native gnomed style.
+-- █▀▀ █▄░█ █▀█ █▀▄▀█ █▀▀
+-- █▄█ █░▀█ █▄█ █░▀░█ ██▄
+--
+-- Why: a preset for anim-pick (SUPER+Shift+A).
+-- GNOME Spring: spring-based, GNOME-like motion.
 -- Ported from HyDE (GPL-3.0), https://github.com/HyDE-Project/HyDE/tree/master/Configs/.local/share/hypr/lua/animations/gnome.lua
 -- Changes: duration-scale multiplier removed; spring key `dampening` -> `damping` (hl.meta.lua).
 

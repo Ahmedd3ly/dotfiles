@@ -1,3 +1,7 @@
+-- █▀▄▀█ ▄▀█ █▀▀ █▀█ █▀
+-- █░▀░█ █▀█ █▄▄ █▄█ ▄█
+--
+-- Why: a preset for anim-pick (SUPER+Shift+A).
 -- MacOS: macOS-like springy popin and smooth fades.
 -- Ported from HyDE (GPL-3.0), https://github.com/HyDE-Project/HyDE/tree/master/Configs/.local/share/hypr/lua/animations/macos.lua
 -- Changes: duration-scale multiplier removed; spring key `dampening` -> `damping` (hl.meta.lua).

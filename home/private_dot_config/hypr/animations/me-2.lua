@@ -1,4 +1,8 @@
--- Elastic Slide: Me-2 animation profile for Hyprland
+-- █▀▄▀█ █▀▀ ▄▄ ▀█
+-- █░▀░█ ██▄ ░░ █▄
+--
+-- Why: a preset for anim-pick (SUPER+Shift+A).
+-- Elastic Slide (HyDE's Me-2).
 -- Ported from HyDE (GPL-3.0), https://github.com/HyDE-Project/HyDE/tree/master/Configs/.local/share/hypr/lua/animations/me-2.lua
 -- Change: duration-scale multiplier removed (speeds are literal).
 

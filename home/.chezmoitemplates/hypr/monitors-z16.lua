@@ -1,58 +1,40 @@
 -- █▀▄▀█ █▀█ █▄░█ █ ▀█▀ █▀█ █▀█ █▀
 -- █░▀░█ █▄█ █░▀█ █ ░█░ █▄█ █▀▄ ▄█
 --
--- Why: one place for outputs and which workspace lives where.
---
--- Editing rules:
---   - Modes must match `hyprctl monitors all` -> availableModes exactly.
---   - Match the external monitor by description, never by connector name.
---   - Check: hyprctl reload && hyprctl configerrors. If an output is stuck in
---     failing commits after a reload, unplug and replug it to reconfigure.
+-- Why: the outputs of the MSI Creator Z16 and its Samsung G5, and which
+-- workspace lives where. Modes must match `hyprctl monitors all`
+-- (availableModes). An output stuck after a reload: unplug and replug it.
 
 -- ── Laptop panel · eDP-1 · Intel iGPU ─────────────────────────────────────
--- Matched by name: it's the only eDP connector, so its number never changes.
--- Scale must divide the panel cleanly: 1.666667 -> 1536x960 logical
--- (1.7 was rejected and auto-corrected to 1.6666666).
--- 60.04 Hz on purpose: saves ~1.6 W; the G5 is the gaming screen.
--- vrr = 0: VRR made this panel flicker.
+-- By name: the only eDP connector, so its number never changes.
 hl.monitor({
 	output = "eDP-1",
-	mode = "2560x1600@60.04",
+	mode = "2560x1600@60.04", -- 60 Hz saves ~1.6 W; the G5 is the gaming screen
 	position = "0x0",
-	scale = 1.666667,
+	scale = 1.666667, -- must divide the panel cleanly: 1536x960 logical (1.7 is rejected)
 	bitdepth = 8,
 	cm = "srgb",
-	vrr = 0,
+	vrr = 0, -- VRR made this panel flicker
 })
 
 -- ── External · Samsung Odyssey G5 · NVIDIA dGPU ───────────────────────────
--- Matched by description: DRM numbers DP connectors across both GPUs in
--- probe order, which varies per boot (DP-2 on some boots, DP-4 on others).
--- A name-based rule silently missed, HDR fell back to auto and the screen
--- went pink. The serial is in the string, so only this unit matches.
--- Position x = eDP-1's logical width (2560 / 1.666667 = 1536).
--- Mode: no 144 Hz exists; 164.84 is the top one.
--- Pink-screen fix: with supports_hdr / supports_wide_color on auto (0), the
--- driver gets an HDR infoframe while Hyprland renders SDR. Atomic commits
--- then fail ("Invalid argument"), the kernel floods "Infoframe changed" and
--- the picture turns pink. Both at -1 fixes it; which one matters is untested.
--- render.cm_enabled makes no difference. Values: -1 off, 0 auto, 1 force on.
--- vrr = 0: VRR blanked this output.
+-- By description (with its serial): the DP connector's number changes per
+-- boot (DP-2 or DP-4). A missed rule left HDR on auto and turned the screen pink.
 hl.monitor({
 	output = "desc:Samsung Electric Company Odyssey G5 HK2Y200088",
-	mode = "2560x1440@164.84",
-	position = "1536x0",
+	mode = "2560x1440@164.84", -- the top mode; there is no 144 Hz
+	position = "1536x0", -- right of eDP-1's logical width (2560 / 1.666667)
 	scale = 1,
 	bitdepth = 8,
 	cm = "srgb",
+	-- Pink-screen fix: on auto (0) the driver sends HDR metadata while Hyprland
+	-- renders SDR, commits fail and the picture turns pink. -1 = off.
 	supports_hdr = -1,
 	supports_wide_color = -1,
-	vrr = 0,
+	vrr = 0, -- VRR blanked this output
 })
 
 -- ── Workspace placement ───────────────────────────────────────────────────
--- Workspace 1 starts on the laptop panel even when the G5 initialises first.
--- Nothing else is pinned or persistent: an empty workspace is created on
--- the monitor you're on, and one with windows stays where it is. (Making
--- them persistent created all of them on one monitor at login.)
+-- Workspace 1 starts on the laptop panel; the rest open where you are
+-- (persistent ones all piled onto one monitor at login).
 hl.workspace_rule({ workspace = "1", monitor = "eDP-1", default = true })

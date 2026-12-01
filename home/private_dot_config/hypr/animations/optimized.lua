@@ -1,4 +1,8 @@
--- Optimized: Optimized animation profile for Hyprland
+-- █▀█ █▀█ ▀█▀ █ █▀▄▀█ █ ▀█ █▀▀ █▀▄
+-- █▄█ █▀▀ ░█░ █ █░▀░█ █ █▄ ██▄ █▄▀
+--
+-- Why: a preset for anim-pick (SUPER+Shift+A).
+-- Optimized, HyDE's optimized profile.
 -- Ported from HyDE (GPL-3.0), https://github.com/HyDE-Project/HyDE/tree/master/Configs/.local/share/hypr/lua/animations/optimized.lua
 -- Change: duration-scale multiplier removed (speeds are literal).
 

@@ -1,17 +1,10 @@
--- ██╗░░██╗██╗░░░██╗██████╗░██████╗░██╗░░░░░░█████╗░███╗░░░██╗██████╗░
--- ██║░░██║╚██╗░██╔╝██╔══██╗██╔══██╗██║░░░░░██╔══██╗████╗░░██║██╔══██╗
--- ███████║░╚████╔╝░██████╔╝██████╔╝██║░░░░░███████║██╔██╗░██║██║░░██║
--- ██╔══██║░░╚██╔╝░░██╔═══╝░██╔══██╗██║░░░░░██╔══██║██║╚██╗██║██║░░██║
--- ██║░░██║░░░██║░░░██║░░░░░██║░░██║███████╗██║░░██║██║░╚████║██████╔╝
--- ╚═╝░░╚═╝░░░╚═╝░░░╚═╝░░░░░╚═╝░░╚═╝╚══════╝╚═╝░░╚═╝╚═╝░░╚═══╝╚═════╝░
+-- █░█ █▄█ █▀█ █▀█ █░░ ▄▀█ █▄░█ █▀▄
+-- █▀█ ░█░ █▀▀ █▀▄ █▄▄ █▀█ █░▀█ █▄▀
 --
--- Entry point only: every concern lives in its own file under ./modules.
--- Environment variables are NOT set here; uwsm loads them before Hyprland
--- starts (~/.config/uwsm/env, ~/.config/uwsm/env-hyprland).
---
+-- Why: the entry point; each concern lives in its own file under ./modules.
+-- The environment is set before Hyprland starts, by uwsm (~/.config/uwsm/env*).
+-- Keys: /usr/share/hypr/stubs/hl.meta.lua. Check: hyprctl reload && hyprctl configerrors
 -- Wiki: https://wiki.hypr.land/configuring/
--- Keys: /usr/share/hypr/stubs/hl.meta.lua
--- Check after every edit: hyprctl reload && hyprctl configerrors
 
 -- Displays first: everything below assumes the outputs exist.
 -- GPU order (AQ_DRM_DEVICES) is set before Hyprland starts, in uwsm/env-hyprland.

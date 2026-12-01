@@ -1,4 +1,8 @@
--- Smooth In/Out: Gentle in/out easing for calm motion by Ja.
+-- ░░█ ▄▀█
+-- █▄█ █▀█
+--
+-- Why: a preset for anim-pick (SUPER+Shift+A).
+-- Smooth In/Out: gentle in/out easing, by Ja.
 -- Ported from HyDE (GPL-3.0), https://github.com/HyDE-Project/HyDE/tree/master/Configs/.local/share/hypr/lua/animations/ja.lua
 -- Change: duration-scale multiplier removed (speeds are literal).
 

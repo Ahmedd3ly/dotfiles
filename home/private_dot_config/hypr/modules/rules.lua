@@ -43,10 +43,9 @@ hl.window_rule({
     center = true,
 })
 
--- Tutor terminal (SUPER+T, kitty --class tutor): like the AI one but
--- taller for reading, its own border gradient from the wallpaper accents
--- (tertiary -> secondary; stock Mocha pink -> mauve until matugen has run),
--- and the rest of the screen dimmed so a study session reads as focus mode.
+-- Tutor terminal (SUPER+T, kitty --class tutor): taller than the AI one, its
+-- own border gradient from the wallpaper (Mocha pink -> mauve until matugen
+-- has run), and the rest of the screen dimmed, for focus.
 local ok, accent = pcall(require, 'modules.accents')
 local tutor = ok and type(accent) == 'table' and accent.tutor
     or { colors = { "rgba(f5c2e7ff)", "rgba(cba6f7ff)" }, angle = 135 }
@@ -69,10 +68,8 @@ hl.window_rule({
     center = true,
 })
 
--- Layers (bar, launcher, notifications): frosted-glass blur behind them.
--- ignore_alpha = 0 skips fully transparent pixels, so rounded corners and
--- gaps in the bar don't get a blurred rectangle. Namespaces: waybar,
--- rofi, and mako ("notifications").
+-- Frosted blur behind waybar, rofi and mako ("notifications"). ignore_alpha
+-- = 0 skips fully clear pixels, so rounded corners get no blurred box.
 local glass = "^(waybar|rofi|notifications)$"
 
 hl.layer_rule({
@@ -87,10 +84,8 @@ hl.layer_rule({
     ignore_alpha = 0,
 })
 
--- Bar only: blur the wallpaper, not windows. Without xray the blur kernel
--- also samples the window right under the bar, so a white browser tab strip
--- bleeds up into it as a bright "reflection". Not for rofi/mako: those float
--- over windows and should frost what is actually behind them.
+-- Bar only: blur just the wallpaper (xray). Otherwise a white tab strip under
+-- the bar bleeds into it. rofi and mako frost what is really behind them.
 hl.layer_rule({
     name  = "bar-xray",
     match = { namespace = "^waybar$" },

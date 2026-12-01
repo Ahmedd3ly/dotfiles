@@ -1,4 +1,8 @@
--- Vertical: Vertical animation profile for Hyprland
+-- █░█ █▀▀ █▀█ ▀█▀ █ █▀▀ ▄▀█ █░░
+-- ▀▄▀ ██▄ █▀▄ ░█░ █ █▄▄ █▀█ █▄▄
+--
+-- Why: a preset for anim-pick (SUPER+Shift+A).
+-- Vertical, HyDE's vertical profile.
 -- Ported from HyDE (GPL-3.0), https://github.com/HyDE-Project/HyDE/tree/master/Configs/.local/share/hypr/lua/animations/vertical.lua
 -- Change: duration-scale multiplier removed (speeds are literal).
 
