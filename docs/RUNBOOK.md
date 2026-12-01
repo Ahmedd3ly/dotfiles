@@ -248,17 +248,17 @@ sudo systemctl enable --now paccache.timer   # weekly, keeps 3 (default)
 
 Why native, not Flatpak: no runtimes or second update channel, and both
 theming tools patch the app's own files, which a sandbox gets in the way of.
-Both follow the desktop theme (theme-pick, SUPER+Shift+T) through keys in
-its palette.json: theme-set runs `spicetify config current_theme
-<spicetify_theme> color_scheme <spicetify_scheme> && spicetify apply`
-(restarts a running Spotify), and matugen renders Vesktop's quickCss.css
-`@import` from `vesktop_css`. The one-time setup below is still manual.
-
-| desktop theme | Spotify (Spicetify theme [scheme]) | Discord (imported CSS) |
-|---|---|---|
-| catppuccin-mocha | catppuccin [mocha] | catppuccin.github.io/discord, mocha |
-| tokyo-night | Sleek [TokyoNight] (spicetify-themes) | ashtrath/Tokyo-Night (unmaintained upstream, 2024) |
-| nordic-blue | Sleek [Nord] (spicetify-themes) | orblazer/discord-nordic (needs Discord's Ash appearance) |
+Both take the desktop theme's own colours (its palette.json, the ones kitty
+uses), so they match the terminal in every theme:
+- Spotify: Spicetify theme `anubis` (~/.config/spicetify/Themes/anubis,
+  tracked): Catppuccin's user.css and theme.js (symlinks, so Catppuccin's
+  layout) plus a color.ini matugen renders from the palette, one section per
+  theme id. theme-set runs `spicetify config current_theme anubis
+  color_scheme <id>`, `spicetify apply -n`, and restarts Spotify itself
+  (Spicetify's restart leaves it closed with spotify-launcher).
+- Discord: Midnight (refact0r/midnight-discord, MIT), which is recoloured
+  through CSS variables; matugen fills them in quickCss.css.
+The one-time setup below is still manual.
 
 Spotify: spotify-launcher keeps Spotify in ~/.local/share/spotify-launcher,
 user-writable, so Spicetify needs no sudo and no chmod 777 on /opt/spotify.
@@ -271,14 +271,12 @@ spicetify config spotify_path "$HOME/.local/share/spotify-launcher/install/usr/s
 spicetify config prefs_path "$HOME/.config/spotify/prefs"
 git clone --depth 1 https://github.com/catppuccin/spicetify.git /tmp/cat-spice
 mkdir -p ~/.config/spicetify/Themes && cp -r /tmp/cat-spice/catppuccin ~/.config/spicetify/Themes/ && rm -rf /tmp/cat-spice
-git clone --depth 1 https://github.com/spicetify/spicetify-themes.git /tmp/spice-themes   # Sleek: Tokyo Night, Nordic Blue
-cp -r /tmp/spice-themes/Sleek ~/.config/spicetify/Themes/ && rm -rf /tmp/spice-themes
 # Ad blocking: adblockify extension (rxri/spicetify-extensions, MIT); JS, so it
 # survives theme switches (theme-set only changes current_theme/color_scheme).
 mkdir -p ~/.config/spicetify/Extensions
 curl -fsSL https://raw.githubusercontent.com/rxri/spicetify-extensions/main/adblock/adblock.js -o ~/.config/spicetify/Extensions/adblock.js
 spicetify config extensions adblock.js
-spicetify config current_theme catppuccin color_scheme mocha
+spicetify config current_theme anubis color_scheme catppuccin-mocha   # anubis needs Themes/catppuccin + chezmoi apply + one wall-set
 spicetify config inject_css 1 inject_theme_js 1 replace_colors 1 overwrite_assets 1
 spicetify backup apply
 ```
@@ -295,11 +293,9 @@ paru -S --needed vesktop-bin
 Then in Vesktop: Settings → Vencord → Themes → tick "Enable Custom CSS".
 The QuickCSS file itself (~/.config/vesktop/settings/quickCss.css) is
 rendered by matugen from ~/.config/matugen/templates/vesktop-quickcss.css,
-importing the theme's `vesktop_css` URL; edit the template or palette.json,
-not the editor. Raw GitHub URLs work: Vencord serves every stylesheet as
-text/css. Nordic Blue's CSS only supports Discord's Ash appearance: set it
-once in Discord (User Settings, Appearance, Ash). Untested: whether the
-Catppuccin and Tokyo Night CSS look right on Ash too.
+importing Midnight and setting its colour variables from the palette; edit
+the template, not the editor. The raw GitHub import works because Vencord
+serves every stylesheet as text/css.
 
 Note: Spicetify and Vencord both modify the official clients, which their
 terms of service technically forbid; cosmetic mods are rarely acted on.

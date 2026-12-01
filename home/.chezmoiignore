@@ -13,6 +13,8 @@
 .config/kitty/accents.conf
 .config/hypr/modules/accents.lua
 .config/hypr/modules/palette.lua
+.config/spicetify/Themes/anubis/color.ini
+.config/spicetify/Themes/anubis/assets
 
 # AI engine state (login token, history, caches): never in the repo. Only
 # the instructions and skills links are tracked; they point at ~/.config/agents.

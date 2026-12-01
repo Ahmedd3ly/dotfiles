@@ -7,8 +7,7 @@
     "gtk": "adw-gtk3-dark",
     "shadow": "11111b",
     "opacity_active": 0.90, "opacity_inactive": 0.75,
-    "spicetify_theme": "catppuccin", "spicetify_scheme": "mocha", "nvim_style": "moon",
-    "vesktop_css": "https://catppuccin.github.io/discord/dist/catppuccin-mocha.theme.css",
+    "nvim_style": "moon",
     "color_scheme": "prefer-dark",
 
     "rosewater": "f5e0dc", "flamingo": "f2cdcd", "pink": "f5c2e7", "mauve": "cba6f7",

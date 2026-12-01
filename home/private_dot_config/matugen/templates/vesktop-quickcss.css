@@ -13,36 +13,71 @@
 /* ======================================================================
    Vesktop Quick CSS
    ======================================================================
-   Why: the Discord theme of the current desktop theme ({{ theme.name }};
-   theme-pick, SUPER+Shift+T; palette.json vesktop_css), plus Noto Naskh Arabic in Discord's
-   font stacks. Chromium falls back per character with the app locale
-   (en), so the fontconfig rule for lang=ar (fontconfig/conf.d/
-   60-arabic-naskh.conf) never fires here. Naming Naskh right after
-   gg sans keeps gg sans for Latin and sends Arabic to Naskh.
-   Note: the @import must stay the first rule. */
-@import url("{{ theme.vesktop_css }}");
+   Why: Discord in the current desktop theme's colours ({{ theme.name }};
+   theme-pick, SUPER+Shift+T), the same palette.json kitty uses. Midnight
+   (refact0r/midnight-discord, MIT) is built to be recoloured through
+   variables, so this file only sets those; Catppuccin's Discord CSS has its
+   colours baked in. Midnight sets its variables on body, so these do too,
+   after the @import (which must stay the first rule).
+   Fonts: Noto Naskh Arabic in Discord's stacks. Chromium falls back per
+   character with the app locale (en), so the fontconfig rule for lang=ar
+   (fontconfig/conf.d/60-arabic-naskh.conf) never fires here. Naming Naskh
+   right after gg sans keeps gg sans for Latin and sends Arabic to Naskh. */
+@import url("https://raw.githubusercontent.com/refact0r/midnight-discord/master/themes/midnight.theme.css");
 
-:root {
+body {
+  --font: ''; /* Discord's own font (gg sans), so the stacks below apply */
   --font-primary: "gg sans", "Noto Naskh Arabic", "Noto Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-display: "gg sans", "Noto Naskh Arabic", "Noto Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-headline: "ABC Ginto Nord", "gg sans", "Noto Naskh Arabic", "Noto Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
-}
 
-/* Dark flavours only (the selector is .theme-dark).
-   Red: Mocha's pastel red (#f38ba8) behind light text is ~1.6:1, so
-   badges and danger buttons wash out. Backgrounds use Latte red with
-   white text (5.4:1); red text/icons on dark keep the pastel (7:1).
-   Same selector as the theme so these win on source order. */
-.visual-refresh.theme-dark,
-.visual-refresh .theme-dark {
-  --qc-red-bg: #d20f39;
-  --badge-notification-background: var(--qc-red-bg);
-  --background-feedback-notification: var(--qc-red-bg);
-  --status-danger: var(--qc-red-bg);
-  --notice-background-critical: var(--qc-red-bg);
-  --control-critical-primary-background-default: var(--qc-red-bg);
-}
-[class*="numberBadge"],
-[class*="textBadge"] {
-  color: #fff !important;
+  /* text, brightest to dimmest (text-0, on coloured elements, stays bg-4) */
+  --text-1: #{{ theme.text }};
+  --text-2: #{{ theme.text }};
+  --text-3: #{{ theme.subtext1 }};
+  --text-4: #{{ theme.overlay1 }};
+  --text-5: #{{ theme.overlay0 }};
+
+  /* backgrounds: bg-4 is the main one, kitty's background */
+  --bg-1: #{{ theme.surface1 }};
+  --bg-2: #{{ theme.surface0 }};
+  --bg-3: #{{ theme.mantle }};
+  --bg-4: #{{ theme.base }};
+  --hover: color-mix(in srgb, #{{ theme.overlay2 }}, transparent 90%);
+  --active: color-mix(in srgb, #{{ theme.overlay2 }}, transparent 80%);
+  --active-2: color-mix(in srgb, #{{ theme.overlay2 }}, transparent 70%);
+  --message-hover: color-mix(in srgb, #{{ theme.crust }}, transparent 80%);
+  --button-border: color-mix(in srgb, #{{ theme.text }}, transparent 90%);
+
+  /* colour families: shade 1 is the palette colour, 2-5 step darker
+     (Midnight's own steps are 5% lightness apart); accents use blue */
+  --red-1: #{{ theme.red }};
+  --red-2: color-mix(in oklch, #{{ theme.red }}, black 6%);
+  --red-3: color-mix(in oklch, #{{ theme.red }}, black 12%);
+  --red-4: color-mix(in oklch, #{{ theme.red }}, black 18%);
+  --red-5: color-mix(in oklch, #{{ theme.red }}, black 24%);
+
+  --green-1: #{{ theme.green }};
+  --green-2: color-mix(in oklch, #{{ theme.green }}, black 6%);
+  --green-3: color-mix(in oklch, #{{ theme.green }}, black 12%);
+  --green-4: color-mix(in oklch, #{{ theme.green }}, black 18%);
+  --green-5: color-mix(in oklch, #{{ theme.green }}, black 24%);
+
+  --blue-1: #{{ theme.blue }};
+  --blue-2: color-mix(in oklch, #{{ theme.blue }}, black 6%);
+  --blue-3: color-mix(in oklch, #{{ theme.blue }}, black 12%);
+  --blue-4: color-mix(in oklch, #{{ theme.blue }}, black 18%);
+  --blue-5: color-mix(in oklch, #{{ theme.blue }}, black 24%);
+
+  --yellow-1: #{{ theme.yellow }};
+  --yellow-2: color-mix(in oklch, #{{ theme.yellow }}, black 6%);
+  --yellow-3: color-mix(in oklch, #{{ theme.yellow }}, black 12%);
+  --yellow-4: color-mix(in oklch, #{{ theme.yellow }}, black 18%);
+  --yellow-5: color-mix(in oklch, #{{ theme.yellow }}, black 24%);
+
+  --purple-1: #{{ theme.mauve }};
+  --purple-2: color-mix(in oklch, #{{ theme.mauve }}, black 6%);
+  --purple-3: color-mix(in oklch, #{{ theme.mauve }}, black 12%);
+  --purple-4: color-mix(in oklch, #{{ theme.mauve }}, black 18%);
+  --purple-5: color-mix(in oklch, #{{ theme.mauve }}, black 24%);
 }

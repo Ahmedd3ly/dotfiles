@@ -113,3 +113,8 @@ output_path = "../cava/themes/matugen"
 input_path = "./templates/heroic-theme.css"
 output_path = "../heroic/themes/matugen.css"
 # no hook: Heroic reads it at start (see the template)
+
+[templates.spicetify]
+input_path = "./templates/spicetify-color.ini"
+output_path = "../spicetify/Themes/anubis/color.ini"
+# no hook: theme-set runs spicetify apply (+ Spotify restart) on a theme change

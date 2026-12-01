@@ -51,10 +51,10 @@ tertiary left to right; wall-set sends USR2), `palette` (kitty: HyDE-style
 round swatches + pill ramps of the wallpaper's matugen palettes, Pillow image
 via kitten icat; live via --dry-run, redraws on wallpaper change; showcase)
 and Heroic (heroic/themes/matugen.css, read at Heroic's start; RUNBOOK).
-Apps that follow the theme via palette.json: Vesktop ("vesktop_css", imported
-by quickCss.css from templates/vesktop-quickcss.css), Spotify (theme-set runs
-spicetify config current_theme "spicetify_theme" color_scheme
-"spicetify_scheme" + apply; restarts Spotify if running, log
+Apps in the theme's palette colours: Vesktop (Midnight, its variables set in
+quickCss.css from templates/vesktop-quickcss.css), Spotify (Spicetify theme
+"anubis": Catppuccin's layout, color.ini from templates/spicetify-color.ini;
+theme-set selects the theme id's section, applies, restarts Spotify; log
 ~/.local/state/theme/spicetify.log), Neovim ("nvim_style", a tokyonight style,
 read at startup in plugins/colorscheme.lua). Static Mocha still: GRUB.
 To restyle: edit the template, the palette.json or the app's static CSS,
