@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
-# first-launch.sh: stable GPU names for an Intel + NVIDIA hybrid laptop.
+# █▀▀ █ █▀█ █▀ ▀█▀   █░░ ▄▀█ █░█ █▄░█ █▀▀ █░█
+# █▀░ █ █▀▄ ▄█ ░█░   █▄▄ █▀█ █▄█ █░▀█ █▄▄ █▀█
 #
-# Why: card and render node numbers swap between boots. A udev rule gives the
-# two GPUs fixed names, which AQ_DRM_DEVICES (~/.config/uwsm/env-hyprland,
-# from the dotfiles) and `record` (VA-API on the iGPU) rely on:
+# Why: stable GPU names for an Intel + NVIDIA hybrid laptop. Card and render
+# node numbers swap between boots; a udev rule gives the two GPUs fixed names,
+# which AQ_DRM_DEVICES (~/.config/uwsm/env-hyprland, from the dotfiles) and
+# `record` (VA-API on the iGPU) rely on:
 #   /dev/dri/intel-igpu, /dev/dri/nvidia-dgpu                (card nodes)
 #   /dev/dri/intel-igpu-render, /dev/dri/nvidia-dgpu-render  (render nodes)
 # Only the udev rule is written; the uwsm env files come from chezmoi.
@@ -14,7 +16,7 @@ set -euo pipefail
 info() { printf '\n==> %s\n' "$*"; }
 case "${1:-}" in
     "") ;;
-    -h|--help) awk 'NR>1 && /^#/ {sub(/^# ?/, ""); print} /^set -e/ {exit}' "$0"; exit 0 ;;
+    -h|--help) awk '/^# Why:/ {p=1} /^set -e/ {exit} p {sub(/^# ?/, ""); print}' "$0"; exit 0 ;;
     *) echo "Unknown option: $1 (try --help)" >&2; exit 2 ;;
 esac
 
@@ -42,7 +44,7 @@ sudo udevadm control --reload
 sudo udevadm trigger --subsystem-match=drm --action=add
 sudo udevadm settle
 
-info "External outputs that need HDR forced off in modules/monitors.lua"
+info "External outputs that need HDR forced off (monitor template in home/.chezmoitemplates/hypr/, by desc:, not connector)"
 for s in /sys/class/drm/card*-*/status; do
     [ -r "$s" ] || continue
     [ "$(cat "$s")" = connected ] || continue

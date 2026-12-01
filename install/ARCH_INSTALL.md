@@ -1,3 +1,10 @@
+<!--
+█ █▄░█ █▀ ▀█▀ ▄▀█ █░░ █░░
+█ █░▀█ ▄█ ░█░ █▀█ █▄▄ █▄▄
+
+Why: rebuild this machine (or another profile) from a blank disk, in order. The
+live-ISO and chroot steps can't live in chezmoi, so they are written down here.
+-->
 # Anubis: Arch Install Runbook
 
 *MSI Creator Z16 · UEFI · Btrfs + zram + Timeshift + Hyprland · Windows removed*
@@ -13,7 +20,7 @@ What comes after (GRUB theme, autologin, watchdogs, AI agent, app themes) is in
 - **`/boot` lives inside `@`, not on the ESP.** In your notes the ESP was `/boot`, so kernels sat outside the snapshots. A Timeshift rollback would then pair old system files with a newer kernel and mismatched modules. With `/boot` inside `@`, kernel and initramfs roll back with the system.
 - **Subvolumes:** `@` (/), `@home`, `@log`, `@cache` (/var/cache, includes the pacman cache), `@docker` (/var/lib/docker), `@libvirt` (VM images, no copy-on-write). Only `@` (and `@home` if you enable it) is snapshotted, so rollbacks don't erase logs or balloon with Docker layers and VM disks.
 - **No `@snapshots`.** Timeshift's Btrfs mode keeps its own snapshots on the top-level volume.
-- **Timeshift, not Snapper.** You planned it, and restoring from a GRUB snapshot entry is simple. Snapper's pacman hooks are nicer, but its rollback on a flat layout is fiddly. I dropped `timeshift-autosnap` (AUR, poorly maintained) for a small `sysup` function that snapshots before upgrading.
+- **Timeshift, not Snapper.** You planned it, and restoring from a GRUB snapshot entry is simple. Snapper's pacman hooks are nicer, but its rollback on a flat layout is fiddly. I dropped `timeshift-autosnap` (AUR, poorly maintained) for `sysupdate` (the bar's update panel), which snapshots first when a reboot-level package is in the batch.
 - **zram only**, no swap partition, so no hibernation.
 - **One kernel (`linux`)**, no LTS. Snapshots are your fallback.
 - **No display manager.** Log in at the tty; `uwsm` starts Hyprland.
