@@ -2,15 +2,11 @@
 # █▄▀ █▀▀ █▄█ █▀
 # █░█ ██▄ ░█░ ▄█
 #
-# Why: searchable cheat sheet built live from `hyprctl binds`, so it can
-# never drift from the config. Only binds with a description are listed.
-# Look replicates HyDE's keybinds_hint.sh + hint-hyprland.py --format rofi:
-# a " Section" header per "[Section]" prefix (config order), rows as
-# "SUPER SHIFT + R  >  description" with the key column padded to one
-# width, a ━ rule closing each group. Long rows are cut by rofi (…).
-# Layout: rofi/menu.rasi (shared with anim-pick).
-# Unlike HyDE, headers and rules are non-selectable, and each row carries
-# its section as rofi meta, so typing "media" still finds the media keys.
+# Why: a searchable cheat sheet built live from `hyprctl binds`, so it can't drift
+# from the config; only binds with a description. HyDE's keybinds_hint look: a
+# header per "[Section]" prefix, aligned "KEYS  >  description" rows, a ━ rule per
+# group. Headers aren't selectable; rows carry their section as rofi meta, so
+# typing "media" finds the media keys. Layout: rofi/menu.rasi.
 set -euo pipefail
 
 hyprctl binds -j | jq -r '

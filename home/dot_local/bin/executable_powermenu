@@ -2,12 +2,10 @@
 # █▀█ █▀█ █░█░█ █▀▀ █▀█
 # █▀▀ █▄█ ▀▄▀▄▀ ██▄ █▀▄
 #
-# Why: session menu as a row of five tiles in rofi (layout: rofi/powermenu.rasi),
-# the wlogout look with no extra package. Rows are markup with a newline, so
-# they are '|'-separated (-sep) and four text lines tall (-eh 4: 280% glyph + label; less clips the glyph top); -format i returns
-# the index, so the markup never has to be parsed back.
-# Logout / Reboot / Shutdown fade the screens to black first (session-fade).
-# Second press (bar right-click) closes it.
+# Why: the session menu as five rofi tiles (rofi/powermenu.rasi), wlogout's look
+# without the package. Rows are markup with a newline, so '|'-separated, 4 lines
+# tall (-eh 4; less clips the glyph); -format i returns the index. Logout, Reboot
+# and Shutdown fade to black first (session-fade). A second press closes it.
 set -euo pipefail
 
 pkill -x rofi && exit 0

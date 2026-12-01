@@ -2,13 +2,10 @@
 # █▀▄▀█ █▀▀ █▀▄ █ ▄▀█
 # █░▀░█ ██▄ █▄▀ █ █▀█
 #
-# Why: the centre media island from one source (playerctl), replacing
-# waybar's mpris module, which stayed blank here. "<icon> title - artist"
-# while playing or paused (cut at WIDTH, full text in the tooltip),
-# "nothing playing" otherwise. Event-driven: playerctl --follow blocks and
-# prints only when something changes, so the bar redraws only then.
-# (A scrolling title was tried and dropped: every scroll step redraws the
-# blurred bar.)
+# Why: the centre media island from playerctl (waybar's mpris module stayed blank
+# here): "<icon> title - artist", cut at WIDTH, else "nothing playing". Event-
+# driven: playerctl --follow prints only on change (a scrolling title was dropped:
+# every step redrew the blurred bar).
 set -uo pipefail
 export LC_CTYPE=C.UTF-8 # count and cut characters, not bytes (Arabic titles)
 

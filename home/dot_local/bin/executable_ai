@@ -31,7 +31,7 @@ esac
 case "$agent" in
     claude)
         # Settings, login and history in ~/.config/claude instead of ~/.claude
-        # and ~/.claude.json (also set in zsh's 10-env for a bare `claude`).
+        # and ~/.claude.json (uwsm/env also sets it, for a bare `claude`).
         export CLAUDE_CONFIG_DIR="${CLAUDE_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/claude}"
         command -v claude >/dev/null ||
             { echo "ai: 'claude' is not installed (RUNBOOK.md: AI agent CLI)" >&2; exit 127; }

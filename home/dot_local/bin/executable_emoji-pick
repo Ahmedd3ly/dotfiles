@@ -2,10 +2,9 @@
 # █▀▀ █▀▄▀█ █▀█ ░░█ █
 # ██▄ █░▀░█ █▄█ █▄█ █
 #
-# Why: emoji picker without a rofi plugin package. Pick -> clipboard.
-# The list is built once from Unicode's emoji-test.txt and cached in
-# $XDG_DATA_HOME/emoji (not tracked: it regenerates itself on a new machine).
-# Delete the file to refresh it after a new Unicode release.
+# Why: an emoji picker without a rofi plugin package; pick -> clipboard. The list
+# is built once from Unicode's emoji-test.txt into $XDG_DATA_HOME/emoji (untracked;
+# delete it to refresh after a new Unicode release).
 set -euo pipefail
 
 list="${XDG_DATA_HOME:-$HOME/.local/share}/emoji/emoji.txt"

@@ -2,15 +2,11 @@
 # █░█░█ ▄▀█ █░░ █░░ ▄▄ █▀ █▀▀ ▀█▀
 # ▀▄▀▄▀ █▀█ █▄▄ █▄▄ ░░ ▄█ ██▄ ░█░
 #
-# Why: the one entry point for changing the wallpaper. Sets it with awww
-# (all outputs), recolours the desktop with matugen, then reloads the apps
-# once (2c; Spotify 2a), and rebuilds the rofi crops. No daemon, no watcher.
-# matugen gets the current theme (theme-get): its light/dark mode for the
-# accents and its palette.json for the neutrals, so theme-set only has to
-# change the theme and call this.
+# Why: the one entry point for changing the wallpaper: sets it with awww, recolours
+# the desktop with matugen (theme-get gives the mode and palette.json, so theme-set
+# only switches the theme and calls this), reloads the apps once (2c; Spotify 2a)
+# and rebuilds the rofi crops. awww and matugen's files persist: nothing runs at login.
 # Usage: wall-set <image>
-# awww remembers the image across reboots; matugen's outputs are files, so
-# the colours persist too. Nothing here needs to run at login.
 set -euo pipefail
 
 img=$(readlink -f -- "${1:?usage: wall-set <image>}")
@@ -32,28 +28,18 @@ sp_ini="$sp_dir/Themes/anubis/color.ini"
 sp_was=$(cksum < "$sp_ini" 2>/dev/null || true)
 matugen -q image "$img" -m "$mode" --import-json "$palette"
 
-# 2a. Spotify (Spicetify), started here, in the background, as soon as
-# matugen has written its colours, so it recolours with the rest instead of
-# after them. Only when color.ini changed (a theme switch): Spotify's colours
-# are the palette's, so a new wallpaper in the same theme leaves it alone.
-# Theme "anubis" = Catppuccin's user.css + theme.js (symlinks, tracked) with
-# color.ini rendered by matugen into one fixed section, [palette]. First
-# time: config + apply (patches Spotify's files). After that: `spicetify
-# refresh` (rewrites the colours in Spotify's files) and, when Spotify runs,
-# spotify-reload (swaps its stylesheets over the DevTools port that
-# ~/.config/spotify-launcher.conf opens): no restart, no page reload. Only a
-# Spotify started without that port gets restarted: Spicetify's own restart
-# never brings it back here, so pkill + spotify-launcher. flock -o: switches
-# run in order, and the lock fd stays out of a relaunched Spotify. theme.js
-# loads palette/equalizer-*.gif from the theme's assets; spicetify can't copy
-# a symlinked folder, so Mocha's GIFs are copied in once. Needs
-# Themes/catppuccin (RUNBOOK, Apps). Log: $XDG_STATE_HOME/theme/spicetify.log
+# 2a. Spotify, in the background, only when color.ini changed (a theme switch;
+# its colours are the palette's). First time: spicetify config + apply; after
+# that: refresh, then spotify-reload recolours it live. Log: $state/spicetify.log
 sp_ctp="$sp_dir/Themes/catppuccin"
 sp_own="$sp_dir/Themes/anubis"
 if command -v spicetify >/dev/null && [ "$(cksum < "$sp_ini" 2>/dev/null || true)" != "$sp_was" ]; then
     if [ -d "$sp_ctp" ] && [ -f "$sp_ini" ]; then
+        # theme.js loads palette/*.gif; spicetify can't copy a symlinked folder.
         [ -d "$sp_own/assets/palette" ] || { mkdir -p "$sp_own/assets/palette" && cp -r "$sp_ctp/assets/mocha/." "$sp_own/assets/palette/"; } || true
         mkdir -p "$state"
+        # flock -o: switches run in order; the lock fd stays out of a relaunched
+        # Spotify. No DevTools port: restart it (spicetify's restart doesn't, here).
         setsid -f flock -o "$state/spicetify.lock" sh -c '
             ini_is() { grep -qE "^$1[[:space:]]*=[[:space:]]*$2\$" "$3" 2>/dev/null; }
             if ini_is current_theme anubis "$1" && ini_is color_scheme palette "$1"; then
@@ -73,14 +59,9 @@ if command -v spicetify >/dev/null && [ "$(cksum < "$sp_ini" 2>/dev/null || true
     fi
 fi
 
-# 2b. Bar gradient end: the wallpaper's 2nd dominant colour (tone 40), but
-# only when its hue is within $max_hue degrees of the main colour; a far hue
-# (e.g. teal -> brown) would clash, so accents.css's fallback (the main
-# colour, muted) stays. JSON only (--dry-run): nothing else is rendered. No
-# 2nd colour in the image: fallback too.
-# 125 lets sakura's blue -> pink through (121); chosen knowing it also lets
-# blue -> crimson through (switch_swirl 117, deer 107, boat 100). At 60
-# those fell back too.
+# 2b. Bar gradient end: the wallpaper's 2nd colour (tone 40, --dry-run) when its
+# hue is within max_hue of the main one, else accents.css's muted fallback.
+# 125 lets sakura's blue -> pink (121) and blue -> crimson (117, 107, 100) through.
 max_hue=125
 end_css="$cfg/waybar/accents-end.css"
 start=$(sed -n 's/^@define-color wb-acc-start \(#[0-9a-fA-F]\{6\}\).*/\1/p' "$cfg/waybar/accents.css")
@@ -108,11 +89,9 @@ else
         "$gap" > "$end_css"
 fi
 
-# 2c. Reload the apps once, here, after matugen has exited: its own
-# post_hooks can fire before a later template is written, and kitty, mako
-# and Hyprland each read two outputs (palette + accents). The others (rofi,
-# GTK, hyprlock, hyprtoolkit, starship, Vesktop; Heroic at start) read
-# their files on use. cava: USR2 reloads its colours only.
+# 2c. Reload once, after matugen exits (per-template hooks could fire between
+# palette and accents). rofi, GTK, hyprlock, hyprtoolkit, starship and Vesktop
+# read their files on use; Heroic at start.
 pkill -USR1 -x kitty  || true
 pkill -USR2 -x waybar || true
 makoctl reload        || true

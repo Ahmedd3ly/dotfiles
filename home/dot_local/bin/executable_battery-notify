@@ -2,12 +2,10 @@
 # █▄▄ ▄▀█ ▀█▀ ▀█▀ █▀▀ █▀█ █▄█
 # █▄█ █▀█ ░█░ ░█░ ██▄ █▀▄ ░█░
 #
-# Why: mako alert when the battery runs low. Run once a minute by
-# battery-notify.timer; no daemon, reads sysfs. Alerts once per level on the
-# way down (20% low, 10% and 5% critical: critical stays until dismissed and
-# shows through do-not-disturb). Plugging in closes the alert and re-arms.
-# Levels sit between waybar's (25/10) and UPower's own policy (critical 5%,
-# CriticalPowerAction at 2%), so the last alert comes before that action.
+# Why: a mako alert when the battery runs low, from battery-notify.timer (each
+# minute, sysfs, no daemon). Once per level on the way down: 20% low, 10% and 5%
+# critical (stays, shows through DND). Plugging in closes it and re-arms. The
+# last alert comes before UPower's own action at 2%.
 set -euo pipefail
 
 state="${XDG_STATE_HOME:-$HOME/.local/state}/battery-notify"

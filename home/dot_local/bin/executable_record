@@ -2,16 +2,11 @@
 # █▀█ █▀▀ █▀▀ █▀█ █▀█ █▀▄
 # █▀▄ ██▄ █▄▄ █▄█ █▀▄ █▄▀
 #
-# Why: record the monitor you're on, with what the system plays and your
-# mic, using wf-recorder; one key toggles it (binds.lua: SUPER+Shift+R). Press
-# again to stop: wf-recorder gets SIGINT, so the file is finalised properly.
-# Audio: wf-recorder takes one source, so while recording a temporary
-# PipeWire null sink "rec_mix" gets two loopbacks, the default output's
-# monitor (Spotify, games...) and the default mic (muting it still works);
-# wf-recorder records rec_mix.monitor. All three are unloaded on stop.
-# Video: h264 on the Intel iGPU (VA-API), via its stable PCI path; the
-# renderD numbers swap between boots. No iGPU node: software x264.
-# Files: ~/Videos/Recordings/rec_<date>.mp4
+# Why: record the focused monitor with system sound and mic (wf-recorder);
+# SUPER+Shift+R toggles, and stopping sends SIGINT so the file is finalised.
+# wf-recorder takes one audio source: a temporary null sink rec_mix gets the
+# output's monitor and the mic, unloaded on stop. Video: h264 on the iGPU
+# (VA-API), else x264. Files: ~/Videos/Recordings/rec_<date>.mp4
 # Usage: record
 set -euo pipefail
 

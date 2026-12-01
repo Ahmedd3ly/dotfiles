@@ -2,12 +2,9 @@
 # █▀█ █▀ █▀▄
 # █▄█ ▄█ █▄▀
 #
-# Why: volume, brightness and mic keys change the value, then show one
-# small Windows-style slider at the bottom centre: icon, bar, number. The bar
-# is text (Pango markup): the filled part in the wallpaper accent (read from
-# mako's matugen accents file), the rest dim. Each press replaces the previous
-# popup instead of stacking. Style: [app-name=osd] in
-# ~/.config/mako/config. No daemon; mako is already running.
+# Why: volume, brightness and mic keys change the value, then show one small
+# slider popup (mako, [app-name=osd] in its config): icon, a text bar in the
+# wallpaper accent, number. Each press replaces the last popup; no daemon.
 # Usage: osd volume up|down|mute · osd mic mute · osd brightness up|down
 set -euo pipefail
 
@@ -44,7 +41,7 @@ case "$1" in
 esac
 
 # Slider: 18 segments, filled part in the accent (grey when muted), the rest
-# surface2. The number is padded to 3 so the bar doesn't shift.
+# Mocha surface1. The number is padded to 3 so the bar doesn't shift.
 accent=$(sed -n 's/^border-color=//p' "${XDG_CONFIG_HOME:-$HOME/.config}/mako/accents" 2>/dev/null)
 [[ $accent =~ ^#[0-9a-fA-F]{6} ]] || accent="#cba6f7"
 fill=$accent; (( ${muted:-0} )) && fill="#6c7086"

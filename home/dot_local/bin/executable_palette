@@ -2,16 +2,11 @@
 # █▀█ ▄▀█ █░░ █▀▀ ▀█▀ ▀█▀ █▀▀
 # █▀▀ █▀█ █▄▄ ██▄ ░█░ ░█░ ██▄
 #
-# Why: show the colours matugen takes from the current wallpaper, drawn like
-# HyDE's wallbash palette window: per palette (primary, secondary, tertiary,
-# neutral) a round swatch of the role colour the desktop uses, ringed, over
-# the end of a pill-shaped ramp of tones 10 -> 95. Text can't draw circles,
-# so this renders a PNG with Pillow (python-pillow, as wall-cache) and shows
-# it with kitty's image protocol (kitten icat): kitty only.
-# Colours are read live from matugen (--dry-run -j hex: nothing is written);
-# redrawn when wall-set changes the wallpaper (inotifywait on
-# ~/.cache/wall/current, no polling) and when the window is resized.
-# Showcase piece. Ctrl+C quits.
+# Why: the colours matugen takes from the current wallpaper, drawn like HyDE's
+# wallbash palette: per palette a ringed swatch of the role colour over a ramp of
+# tones 10 -> 95. Pillow renders a PNG and kitty shows it (kitten icat): kitty only.
+# Read live (matugen --dry-run); redrawn when wall-set changes the wallpaper
+# (inotifywait) or the window resizes. Ctrl+C quits.
 # Usage: palette
 import json
 import os

@@ -1,12 +1,10 @@
 # █░█ █▀▀ █▀█ █▀█ █ █▀▀
 # █▀█ ██▄ █▀▄ █▄█ █ █▄▄
 #
-# Why: installed games from the other stores, through Heroic (Epic via
-# Legendary, GOG, Amazon via Nile) plus games added to Heroic by hand
-# ("sideloaded"). Read-only: Heroic's own JSON files, no network. Launching
-# goes back through Heroic (heroic://launch/<runner>/<app>), so its Wine/Proton
-# setup, cloud saves and pre/post scripts all still apply.
-# File layout as read by Cartridges' Heroic importer (Heroic >= 2.9):
+# Why: installed games from the other stores through Heroic (Epic, GOG, Amazon,
+# sideloaded). Reads Heroic's own JSON, no network; launches go back through Heroic
+# (heroic://launch/<runner>/<app>), so its Wine/Proton setup and cloud saves apply.
+# Files read (layout as in Cartridges' Heroic importer, Heroic >= 2.9):
 #   store_cache/{legendary,gog,nile}_library.json   titles, runner, art_square
 #   legendaryConfig/legendary/installed.json         Epic: {app_name: {...}}
 #   gog_store/installed.json                         GOG:  {"installed": [{appName}]}

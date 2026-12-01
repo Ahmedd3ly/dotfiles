@@ -2,13 +2,10 @@
 # ▀█▀ █░█ ▀█▀ █▀█ █▀█
 # ░█░ █▄█ ░█░ █▄█ █▀▄
 #
-# Why: SUPER+T. A floating AI terminal for the socratic-tutor skill,
-# kept apart from the desktop/dev scratchpad (ai-term). Its own folder means
-# `ai -c` reopens the last tutoring session and tutoring history never mixes
-# with dotfiles work; its own kitty class "tutor" (rules.lua) and colours make
-# it obvious which scratchpad is open. That folder's .claude/settings.json
-# turns off prompt suggestions (ghost text guessing your next answer would
-# give the answers away); ai-term keeps them.
+# Why: SUPER+T, a floating AI terminal for the socratic-tutor skill, apart from
+# ai-term: its own folder, so `ai -c` reopens the last tutoring session, and its
+# own kitty class "tutor" (rules.lua). The folder's .claude/settings.json turns
+# off prompt suggestions (ghost text would give the answers away).
 # Usage: tutor
 set -euo pipefail
 
@@ -19,10 +16,8 @@ cd "$dir"
 # `ai -c` continues the last tutoring session; with none yet (new machine,
 # wiped folder) it exits 1, so a fresh one starts instead.
 
-# Same theme + wallpaper accents as every kitty (theme.conf); this window
-# only swaps the base for the theme's "mantle" (one shade deeper; theme-get),
-# a beam cursor and a slightly larger font for reading prose. The border is
-# in rules.lua.
+# Every kitty's theme (theme.conf), on the theme's deeper "mantle" base, with a
+# beam cursor and a larger font for prose. The border is in rules.lua.
 # shellcheck disable=SC2016  # expanded by the inner sh, not here
 exec kitty --class tutor \
     -o font_size=11.5 \

@@ -2,11 +2,10 @@
 # █▀█ █▀█ █▀▄▀█ █▀█
 # █▀▀ █▄█ █░▀░█ █▄█
 #
-# Why: a Pomodoro timer with no daemon and no packages. Focus blocks turn on
-# mako's do-not-disturb; breaks lock the screen so they actually happen. Each
-# phase end is a one-shot `systemd-run --user` timer that calls `pomo next`;
-# state is one small file in $XDG_RUNTIME_DIR (gone after a reboot). The bar
-# module (waybar/modules/pomo.jsonc) shows it; SUPER+Shift+P toggles.
+# Why: a Pomodoro timer with no daemon and no packages. Focus turns on mako's
+# do-not-disturb; breaks lock the screen so they happen. Each phase end is a
+# one-shot `systemd-run --user` timer calling `pomo next`; state lives in
+# $XDG_RUNTIME_DIR. Bar: waybar/modules/pomo.jsonc; SUPER+Shift+P toggles.
 # Usage: pomo toggle | stop | skip | status | next (timer only)
 set -euo pipefail
 

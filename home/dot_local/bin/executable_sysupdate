@@ -2,25 +2,17 @@
 # █░█ █▀█ █▀▄ ▄▀█ ▀█▀ █▀▀
 # █▄█ █▀▀ █▄▀ █▀█ ░█░ ██▄
 #
-# Why: the panel behind the bar's updates icon (HyDE's system.update, rebuilt
-# small). Summary per source (official repos, AUR): count, yellow "pending"
-# or green "up to date". Then the pending packages, old -> new version, and
-# "Apply updates now?". Yes = paru -Syu (repos and AUR together), with a
-# Timeshift snapshot first ONLY when a reboot-level package is in the batch
-# (kernel, firmware, NVIDIA, systemd, mesa, the Hyprland stack: see CRITICAL), so small updates
-# don't fill Timeshift with snapshots. Afterwards it re-checks, shows the
-# summary again and refreshes the bar's count.
-# It never runs checkupdates itself: bar-updates is the single checker (one
-# lock, no collisions). This panel asks it for a result (reused if younger
-# than 2 minutes, --force after an upgrade) and reads the lists it caches.
+# Why: the panel behind the bar's updates icon (HyDE's system.update, small):
+# per source (repos, AUR) the count and state, the pending packages, then
+# "Apply updates now?" -> paru -Syu, with a Timeshift snapshot first only when a
+# reboot-level package is in the batch (CRITICAL). bar-updates is the only
+# checker; this reads its cached lists and refreshes the bar's count after.
 # Usage: sysupdate   (the bar opens it in a floating kitty, class sysupdate)
 set -uo pipefail
 
-# Packages that can leave the system unbootable or the session broken (a
-# Hyprland release can change the Lua API). Their presence (repo or AUR)
-# triggers the snapshot. linux-firmware[^ ]* also catches the split firmware
-# packages (linux-firmware-intel, -nvidia, ...); the trailing space keeps
-# hyprland from matching hyprland-qt-support.
+# Packages that can leave the system unbootable or the session broken; any of
+# them triggers the snapshot. linux-firmware[^ ]* catches the split firmware
+# packages; the trailing space keeps hyprland from matching hyprland-qt-support.
 CRITICAL='^(linux|linux-firmware[^ ]*|nvidia[^ ]*|systemd|mesa|hyprland|aquamarine|hyprlang|hyprutils) '
 
 cache="${XDG_CACHE_HOME:-$HOME/.cache}/waybar" # written by bar-updates

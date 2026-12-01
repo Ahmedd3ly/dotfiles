@@ -2,13 +2,10 @@
 # █░█ █▀█ █▀▄ ▄▀█ ▀█▀ █▀▀ █▀
 # █▄█ █▀▀ █▄▀ █▀█ ░█░ ██▄ ▄█
 #
-# Why: the ONLY caller of checkupdates / paru -Qua. Two checkupdates at once
-# fight over their private DB and the loser fails, so every consumer goes
-# through here: one lock, one check at a time. Writes ~/.cache/waybar/:
-# repo.txt, aur.txt, repo.rc (checkupdates exit: 0 updates, 2 none, 1 failed)
-# and updates.json for the bar. The sysupdate panel reads the lists.
-# A good result younger than 2 minutes is reused; --force skips that (after
-# an upgrade). One bar per monitor: they wait on the lock and reuse.
+# Why: the ONLY caller of checkupdates / paru -Qua: two checkupdates at once fight
+# over their DB, so every consumer (each bar, sysupdate) goes through one lock.
+# Writes ~/.cache/waybar/: repo.txt, aur.txt, repo.rc (0 updates, 2 none, 1 failed),
+# updates.json. A good result under 2 min old is reused; --force skips that.
 set -uo pipefail
 
 cache="${XDG_CACHE_HOME:-$HOME/.cache}/waybar"

@@ -2,16 +2,11 @@
 # █▀▀ ▄▀█ █▀▄▀█ █▀▀ █▀
 # █▄█ █▀█ █░▀░█ ██▄ ▄█
 #
-# Why: SUPER+Shift+G. One catalog for every game on the machine, HyDE's
-# Steam Deck picker rebuilt small: rofi grid of covers inside a handheld
-# frame, sized to the focused monitor. Backends live in
-# ~/.local/lib/gamelauncher (steam.py, heroic.py, manual.py; one concern
-# each, standard library only, no venv). This replaces HyDE's catalog.py +
-# gamelauncher.sh: rofi returns the row index (-format i), so nothing is
-# parsed back out of the displayed text.
-# Frame image (optional, not in the repo): ~/.local/share/gamelauncher/
-# steamdeck_holographic.png, see RUNBOOK.md. Without it: a plain glass panel.
-# Order: most launched first (usage.py, ~/.local/state/gamelauncher).
+# Why: SUPER+Shift+G, one catalog for every game, HyDE's Steam Deck picker rebuilt
+# small: a rofi grid of covers in a handheld frame sized to the monitor. Backends:
+# ~/.local/lib/gamelauncher (steam, heroic, manual; stdlib only). rofi returns the
+# row index (-format i), so nothing is parsed back. Most launched first (usage.py).
+# Frame image (optional, not in the repo): RUNBOOK.md; without it, a glass panel.
 # Usage: gamelauncher            pick and launch
 #        gamelauncher --list     what each backend found (debugging)
 

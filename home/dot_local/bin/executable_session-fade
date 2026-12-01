@@ -2,12 +2,10 @@
 # █▀▀ ▄▀█ █▀▄ █▀▀
 # █▀░ █▀█ █▄▀ ██▄
 #
-# Why: fade both monitors to black before ending the session, matching the
-# fade hyprlock plays on unlock. Uses hyprsunset's gamma (already running;
-# applies by day and by night), so no extra package or overlay.
+# Why: fade both monitors to black before the session ends, like hyprlock's
+# unlock fade, through hyprsunset's gamma (always running). Used by powermenu and
+# SUPER+End; not for suspend (the screen would wake black).
 # Usage: session-fade <command...>   e.g. session-fade systemctl reboot
-# Used by powermenu (Logout, Reboot, Shutdown) and SUPER+End. Not for
-# suspend: the screen would come back from sleep black.
 set -uo pipefail
 
 g0=$(hyprctl hyprsunset gamma 2>/dev/null | cut -d. -f1)   # e.g. "100.000000" -> 100

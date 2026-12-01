@@ -2,11 +2,9 @@
 # █▄▄ █▀▀ █░░ █░░
 # █▄█ ██▄ █▄▄ █▄▄
 #
-# Why: the bar's notification bell. Shows do-not-disturb state, and a small
-# red dot while mako holds notifications (on screen, or hidden by DND).
-# mako pokes the bar on every new notification (on-notify in its config);
-# waybar also re-runs this every few seconds so the dot clears after
-# timeouts and dismissals.
+# Why: the bar's notification bell: do-not-disturb state, and a red dot while
+# mako holds notifications (shown, or hidden by DND). mako pokes the bar on new
+# ones (on-notify); waybar's 3 s poll clears the dot after timeouts and dismissals.
 set -uo pipefail
 
 count() {   # makoctl list: JSON in older mako, plain text in newer

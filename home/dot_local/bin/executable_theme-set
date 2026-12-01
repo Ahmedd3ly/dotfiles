@@ -2,15 +2,10 @@
 # ▀█▀ █░█ █▀▀ █▀▄▀█ █▀▀ ▄▄ █▀ █▀▀ ▀█▀
 # ░█░ █▀█ ██▄ █░▀░█ ██▄ ░░ ▄█ ██▄ ░█░
 #
-# Why: switch the desktop theme (neutrals + light/dark). A theme is a folder
-# ~/.config/themes/<id>/palette.json plus its wallpapers in
-# ~/Pictures/Wallpapers/<id>/. This records the choice, flips GTK / libadwaita
-# light or dark (gsettings; Firefox and GTK 4 apps follow live, GTK 3 apps
-# such as Thunar on their next start), then hands a wallpaper of that theme
-# to wall-set, which renders everything through matugen.
-# Wallpaper: the one last used in this theme, else its first image.
-# Also follows the theme: Thunar (restart), Spotify (wall-set: spicetify,
-# live), Vesktop (QuickCSS via matugen) and Neovim (theme-get).
+# Why: switch the desktop theme. A theme is ~/.config/themes/<id>/palette.json plus
+# wallpapers in ~/Pictures/Wallpapers/<id>/. Records the choice, sets GTK's theme
+# and colour scheme (gsettings), then hands that theme's last-used (else first)
+# wallpaper to wall-set, which recolours everything through matugen.
 # Usage: theme-set <id>        (picker: theme-pick, SUPER+Shift+T)
 set -euo pipefail
 

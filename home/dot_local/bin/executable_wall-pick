@@ -2,12 +2,9 @@
 # █░█░█ ▄▀█ █░░ █░░ ▄▄ █▀█ █ █▀▀ █▄▀
 # ▀▄▀▄▀ █▀█ █▄▄ █▄▄ ░░ █▀▀ █ █▄▄ █░█
 #
-# Why: the wallpaper menu. Lists only the current theme's wallpapers
-# (~/Pictures/Wallpapers/<theme id>, from theme-get; switch themes with
-# theme-pick, SUPER+Shift+T). The choice goes to wall-set, which sets it and
-# recolours the desktop.
-# Thumbnails and rows come from wall-cache --menu; layout: rofi/wallpicker.rasi.
-# Bound to SUPER+Shift+W (hypr/modules/binds.lua).
+# Why: the wallpaper menu (SUPER+Shift+W): only the current theme's wallpapers
+# (theme-get --walls); the choice goes to wall-set. Rows and thumbnails come from
+# wall-cache --menu; layout: rofi/wallpicker.rasi.
 set -euo pipefail
 
 dir=$(theme-get --walls)

@@ -1,18 +1,15 @@
 # █▀▄▀█ ▄▀█ █▄░█ █░█ ▄▀█ █░░
 # █░▀░█ █▀█ █░▀█ █▄█ █▀█ █▄▄
 #
-# Why: portable / manually installed games (SuperTuxKart and friends): each
-# top-level folder under /games is a candidate. Launch target, first match:
-#   1. ".gamelauncher.json" in the folder: {"run": "<shell command>"} for
-#      anything non-trivial (Wine prefixes, env vars), or {"exec": "path"}.
-#      (A legacy launch.json {"run_command": ...} is still read.)
+# Why: portable / manually installed games: each top-level folder under /games is
+# a candidate. Launch target, first match:
+#   1. ".gamelauncher.json": {"run": "<shell command>"} or {"exec": "path"} (legacy
+#      launch.json {"run_command": ...} still read); it can also set "name",
+#      "icon", or {"skip": true} to hide a folder another store already lists.
 #   2. a wrapper script at the top: run_game.sh, start.sh, launch.sh, run.sh, play.sh
-#   3. an executable up to 2 levels deep: in a bin/ folder first, then the one
-#      whose name best matches the folder; installers/uninstallers excluded.
-# The same file can set "name" and "icon", or {"skip": true} to hide a folder
-# (a game Heroic or Steam already lists).
-# Not games: dot folders, lost+found, Steam libraries (steamapps inside),
-# Heroic's install and prefix roots.
+#   3. an executable up to 2 levels deep: bin/ first, then the best name match
+#      (installers and uninstallers excluded).
+# Not games: dot folders, lost+found, Steam libraries, Heroic's install/prefix roots.
 # Debug: python3 ~/.local/lib/gamelauncher/manual.py [root]
 
 import json

@@ -2,12 +2,10 @@
 # █▀▀ █▀█ ▄▀█ █▀ █░█
 # █▄▄ █▀▄ █▀█ ▄█ █▀█
 #
-# Why: "X crashed, click to diagnose". Started by crash-notify.path when
-# systemd-coredump writes a dump; no daemon. Notifies once per new crash of
-# your own processes, skips muted programs (~/.config/diag/mute) and repeats
-# of the same program within 10 minutes. A click opens `diag crash <pid>`
-# in the floating AI terminal. Each prompt runs in its own transient unit, so
-# a notification waiting for a click never blocks the next crash.
+# Why: "X crashed, click to diagnose", started by crash-notify.path when
+# systemd-coredump writes a dump. Once per new crash of your processes; skips
+# ~/.config/diag/mute and repeats within 10 min. A click opens `diag crash <pid>`
+# in the AI terminal; each prompt is its own transient unit, so none blocks the next.
 set -euo pipefail
 export PATH="$HOME/.local/bin:$PATH"
 

@@ -1,13 +1,9 @@
 # █░█ █▀ ▄▀█ █▀▀ █▀▀
 # █▄█ ▄█ █▀█ █▄█ ██▄
 #
-# Why: rank the picker by how often you play, like rofi's drun history.
-# Each launch bumps a counter keyed "backend:name" (stable across runs, and
-# the same title in two stores keeps two counters). Sort: most launches
-# first, ties by most recent, then alphabetical; never-played games keep
-# the alphabetical order underneath.
-# State: $XDG_STATE_HOME/gamelauncher/usage.json (history, not config).
-# Reset: delete that file.
+# Why: rank the picker by how often you play, like rofi's drun history. Each
+# launch bumps a "backend:name" counter; most launches first, then most recent,
+# then A-Z. State: $XDG_STATE_HOME/gamelauncher/usage.json (delete it to reset).
 
 import json
 import os

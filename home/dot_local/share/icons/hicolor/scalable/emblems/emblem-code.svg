@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
-  <!-- emblem-code: "</>" badge for ~/Projects, drawn to match Tela-circle's
-       flat round emblems. Mauve = Catppuccin Mocha accent. Static (icons are
-       not recoloured by matugen). -->
+  <!-- emblem-code. Why: a "</>" badge for ~/Projects, drawn to match
+       Tela-circle's flat round emblems. Mocha mauve, static (matugen doesn't
+       recolour icons). -->
   <circle cx="24" cy="24" r="22" fill="#cba6f7"/>
   <g fill="none" stroke="#1e1e2e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
     <polyline points="17,15 8,24 17,33"/>

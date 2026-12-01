@@ -2,10 +2,9 @@
 # █░█░█ █▀▀ ▄▀█ ▀█▀ █░█ █▀▀ █▀█
 # ▀▄▀▄▀ ██▄ █▀█ ░█░ █▀█ ██▄ █▀▄
 #
-# Why: weather for one fixed city in the bar, without polling the network.
-# Waybar calls this every minute; it prints the cached JSON and only asks
-# wttr.in again when the cache is older than TTL. A failed fetch leaves the
-# cache untouched, so the next poll retries. Offline: last value stays.
+# Why: weather for one fixed city without polling the network: waybar calls this
+# every minute, it prints the cache and asks wttr.in only when that's older than
+# TTL. A failed fetch keeps the cache, so the next poll retries.
 # Usage: bar-weather [--refresh]
 set -uo pipefail
 
