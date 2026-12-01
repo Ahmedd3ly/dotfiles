@@ -1,8 +1,8 @@
 -- █▀ ▀█▀ █▀█ █▀▀ █▄▀
 -- ▄█ ░█░ █▄█ █▄▄ █░█
 --
--- Why: Hyprland's stock curves (its generated example config); the fallback
--- when the chosen preset fails to load (modules/animations.lua).
+-- Why: the fallback when the chosen preset fails to load (modules/animations.lua).
+-- Stock: Hyprland's own curves, from its generated example config.
 
 -- Curves
 hl.curve("easeOutQuint",   { type = "bezier", points = { {0.23, 1},    {0.32, 1} } })
