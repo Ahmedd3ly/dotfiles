@@ -234,7 +234,7 @@ button {
     color: @wb-hvr-bg;
 }
 
-#custom-updates.error { color: @red; }
+#custom-updates.error { color: #f38ba8; }   /* Mocha red, as battery.critical */
 
 /* pomo: focus in the wallpaper accent like the other "on" toggles, breaks
  * in Mocha teal, paused dimmed. */
