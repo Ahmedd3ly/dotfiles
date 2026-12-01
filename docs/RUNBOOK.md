@@ -273,6 +273,11 @@ git clone --depth 1 https://github.com/catppuccin/spicetify.git /tmp/cat-spice
 mkdir -p ~/.config/spicetify/Themes && cp -r /tmp/cat-spice/catppuccin ~/.config/spicetify/Themes/ && rm -rf /tmp/cat-spice
 git clone --depth 1 https://github.com/spicetify/spicetify-themes.git /tmp/spice-themes   # Sleek: Tokyo Night, Nordic Blue
 cp -r /tmp/spice-themes/Sleek ~/.config/spicetify/Themes/ && rm -rf /tmp/spice-themes
+# Ad blocking: adblockify extension (rxri/spicetify-extensions, MIT); JS, so it
+# survives theme switches (theme-set only changes current_theme/color_scheme).
+mkdir -p ~/.config/spicetify/Extensions
+curl -fsSL https://raw.githubusercontent.com/rxri/spicetify-extensions/main/adblock/adblock.js -o ~/.config/spicetify/Extensions/adblock.js
+spicetify config extensions adblock.js
 spicetify config current_theme catppuccin color_scheme mocha
 spicetify config inject_css 1 inject_theme_js 1 replace_colors 1 overwrite_assets 1
 spicetify backup apply
