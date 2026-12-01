@@ -74,3 +74,4 @@ Why: records <the decision in one line>.
 | [0026](0026-no-off-machine-backup-yet.md) | Off-machine backup: not now | accepted, 2026-11-30 |
 | [0027](0027-wall-set-full-reload.md) | `wall-set` keeps the full `hyprctl reload` | accepted, 2026-11-30 |
 | [0028](0028-one-upgrade-path.md) | One upgrade path: `sysupdate` | accepted, 2026-11-30 |
+| [0029](0029-why-lines-and-comment-lint.md) | Every file has a Why; comments stay 1 to 3 lines; lint enforces both | accepted, 2026-11-30 |
