@@ -1,4 +1,10 @@
-{{- if eq .gpu "hybrid-intel-nvidia" -}}
+# █▀▀ █▄░█ █░█   █░█ █▄█ █▀█ █▀█ █░░ ▄▀█ █▄░█ █▀▄
+# ██▄ █░▀█ ▀▄▀   █▀█ ░█░ █▀▀ █▀▄ █▄▄ █▀█ █░▀█ █▄▀
+#
+# Why: what only Hyprland needs (uwsm reads env-hyprland for Hyprland sessions only):
+# which GPUs Aquamarine opens. The /dev/dri names: install/first-launch.sh's udev rule.
+
+{{ if eq .gpu "hybrid-intel-nvidia" -}}
 # Intel drives eDP-1 and stays primary. NVIDIA is added only when it's on the bus;
 # gpu-off.service removes it on battery boots.
 if [ -e /dev/dri/nvidia-dgpu ]; then
