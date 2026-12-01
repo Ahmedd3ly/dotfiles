@@ -2,9 +2,9 @@
 # █▀▀ ▄▀█ █▀▄▀█ █▀▀
 # █▄█ █▀█ █░▀░█ ██▄
 #
-# Why: one click to strip the compositor down for games (no animations,
-# blur, gaps or rounding). Writes modules/gamemode-state.lua (chezmoi-ignored)
-# and reloads; modules/gamemode.lua applies the overrides.
+# Why: strip the compositor down for games (no animations, blur, gaps or
+# rounding): SUPER+G or a bar click. Writes modules/gamemode-state.lua
+# (chezmoi-ignored) and reloads; modules/gamemode.lua applies the overrides.
 # Usage: gamemode toggle | status
 set -euo pipefail
 

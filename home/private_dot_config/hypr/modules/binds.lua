@@ -89,6 +89,7 @@ bind(
 bind(M("Space"), exec("hyprctl switchxkblayout all next"), "[Utility] switch keyboard layout", { locked = true })
 bind(M("SHIFT + C"), exec("hyprpicker -an"), "[Utility] colour picker to clipboard")
 bind(M("SHIFT + A"), menu("anim-pick"), "[Utility] try animation presets")
+bind(M("G"), exec("gamemode toggle && pkill -RTMIN+12 waybar"), "[Utility] game mode on / off")
 bind(M("SHIFT + S"), exec("shot region"), "[Screenshot] region")
 bind(M("CONTROL + S"), exec("shot freeze"), "[Screenshot] frozen region")
 -- locked = also on the lock screen (hyprlock); region/freeze need slurp, so not those

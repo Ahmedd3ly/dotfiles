@@ -53,7 +53,7 @@
 | 🎨 **Wallpaper-driven theme** | SUPER+Shift+T picks a theme (Catppuccin Mocha, Tokyo Night or Nordic Blue) for the neutrals; matugen derives the accents from that theme's wallpapers, so text is always readable. |
 | 🪟 **Polished, not heavy** | Blur, animations, fades to black on logout/reboot, a themed GRUB. All of it is cheap config. |
 | 🤖 **AI, my way** | `SUPER+Shift+Return` opens an agent. Crashes offer a one-click diagnosis. Swapping the engine is one line. |
-| 🔋 **Laptop-aware** | Idle power on battery cut from 36.8 W to 17.5 W. The NVIDIA GPU is unplugged from the bus on battery boots. Game mode in one click on the bar. |
+| 🔋 **Laptop-aware** | Idle power on battery cut from 36.8 W to 17.5 W. The NVIDIA GPU is unplugged from the bus on battery boots. Game mode on SUPER+G or a click on the bar. |
 | 🛟 **Safe to break** | Btrfs snapshots bootable from GRUB, `/etc` in etckeeper, every dotfile change previewed with `chezmoi diff`. |
 | 📜 **Every line explained** | Each file starts with a banner and a `Why:` line. One concern per file. Nothing in `$HOME`'s root. |
 
