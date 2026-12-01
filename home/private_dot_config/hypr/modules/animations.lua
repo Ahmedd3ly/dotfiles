@@ -3,7 +3,7 @@
 --
 -- Why: loads ONE animation preset from ~/.config/hypr/animations/<name>.lua.
 -- The choice lives in modules/animation-choice.lua, written by `anim-pick`
--- (SUPER+Shift+Y) and ignored by chezmoi. No choice file = DEFAULT below.
+-- (SUPER+Shift+A) and ignored by chezmoi. No choice file = DEFAULT below.
 -- Kept on purpose as a permanent switcher (decided Nov 2026).
 -- Ref: https://wiki.hypr.land/configuring/core/animations/
 
