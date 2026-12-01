@@ -1,3 +1,9 @@
+# █ █▀▀ █▄░█ █▀█ █▀█ █▀▀
+# █ █▄█ █░▀█ █▄█ █▀▄ ██▄
+#
+# Why: what chezmoi never deploys or adopts: secrets, runtime state, matugen outputs,
+# and (templated) whatever this machine's profile doesn't use.
+
 **/*.bak
 
 # Runtime state written by scripts (not config)
