@@ -244,14 +244,21 @@ sudo paccache -ruk0             # drop cached packages that are no longer instal
 sudo systemctl enable --now paccache.timer   # weekly, keeps 3 (default)
 ```
 
-## Apps: Spotify (Spicetify) and Discord (Vesktop), Catppuccin per desktop theme
+## Apps: Spotify (Spicetify) and Discord (Vesktop), themed per desktop theme
 
 Why native, not Flatpak: no runtimes or second update channel, and both
 theming tools patch the app's own files, which a sandbox gets in the way of.
-The flavour follows the desktop theme (theme-pick, SUPER+Shift+T): theme-set
-runs `spicetify config color_scheme <flavor> && spicetify apply` (restarts a
-running Spotify), and matugen renders Vesktop's quickCss.css import line.
-The one-time setup below is still manual.
+Both follow the desktop theme (theme-pick, SUPER+Shift+T) through keys in
+its palette.json: theme-set runs `spicetify config current_theme
+<spicetify_theme> color_scheme <spicetify_scheme> && spicetify apply`
+(restarts a running Spotify), and matugen renders Vesktop's quickCss.css
+`@import` from `vesktop_css`. The one-time setup below is still manual.
+
+| desktop theme | Spotify (Spicetify theme [scheme]) | Discord (imported CSS) |
+|---|---|---|
+| catppuccin-mocha | catppuccin [mocha] | catppuccin.github.io/discord, mocha |
+| tokyo-night | Sleek [TokyoNight] (spicetify-themes) | ashtrath/Tokyo-Night (unmaintained upstream, 2024) |
+| nordic-blue | Sleek [Nord] (spicetify-themes) | orblazer/discord-nordic (needs Discord's Ash appearance) |
 
 Spotify: spotify-launcher keeps Spotify in ~/.local/share/spotify-launcher,
 user-writable, so Spicetify needs no sudo and no chmod 777 on /opt/spotify.
@@ -264,6 +271,8 @@ spicetify config spotify_path "$HOME/.local/share/spotify-launcher/install/usr/s
 spicetify config prefs_path "$HOME/.config/spotify/prefs"
 git clone --depth 1 https://github.com/catppuccin/spicetify.git /tmp/cat-spice
 mkdir -p ~/.config/spicetify/Themes && cp -r /tmp/cat-spice/catppuccin ~/.config/spicetify/Themes/ && rm -rf /tmp/cat-spice
+git clone --depth 1 https://github.com/spicetify/spicetify-themes.git /tmp/spice-themes   # Sleek: Tokyo Night, Nordic Blue
+cp -r /tmp/spice-themes/Sleek ~/.config/spicetify/Themes/ && rm -rf /tmp/spice-themes
 spicetify config current_theme catppuccin color_scheme mocha
 spicetify config inject_css 1 inject_theme_js 1 replace_colors 1 overwrite_assets 1
 spicetify backup apply
@@ -281,8 +290,11 @@ paru -S --needed vesktop-bin
 Then in Vesktop: Settings → Vencord → Themes → tick "Enable Custom CSS".
 The QuickCSS file itself (~/.config/vesktop/settings/quickCss.css) is
 rendered by matugen from ~/.config/matugen/templates/vesktop-quickcss.css,
-importing catppuccin-<flavor>.theme.css; edit the template, not the editor.
-Accent variants follow the same pattern (e.g. catppuccin-mocha-pink).
+importing the theme's `vesktop_css` URL; edit the template or palette.json,
+not the editor. Raw GitHub URLs work: Vencord serves every stylesheet as
+text/css. Nordic Blue's CSS only supports Discord's Ash appearance: set it
+once in Discord (User Settings, Appearance, Ash). Untested: whether the
+Catppuccin and Tokyo Night CSS look right on Ash too.
 
 Note: Spicetify and Vencord both modify the official clients, which their
 terms of service technically forbid; cosmetic mods are rarely acted on.

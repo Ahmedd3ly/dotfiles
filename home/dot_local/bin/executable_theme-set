@@ -9,8 +9,8 @@
 # such as Thunar on their next start), then hands a wallpaper of that theme
 # to wall-set, which renders everything through matugen.
 # Wallpaper: the one last used in this theme, else its first image.
-# Also follows the theme: Thunar (restart), Spotify (spicetify, restart),
-# Vesktop and Neovim (via matugen / theme-get, no hook here).
+# Also follows the theme: Thunar (restart), Spotify (spicetify theme + scheme,
+# restart), Vesktop (QuickCSS import via matugen) and Neovim (theme-get).
 # Usage: theme-set <id>        (picker: theme-pick, SUPER+Shift+T)
 set -euo pipefail
 
@@ -51,17 +51,25 @@ $g gtk-theme    "$(jq -r .theme.gtk "$palette")"
 # it. Quit it; the next thunar call or D-Bus request starts a fresh one.
 if pgrep -x Thunar >/dev/null; then thunar -q || true; fi
 
-# Spotify (Spicetify): the Catppuccin flavour is patched into Spotify's own
-# files, so a change needs `spicetify apply`, which restarts Spotify when it
-# is running (playback stops for a few seconds; accepted). Not running: apply
+# Spotify (Spicetify): palette.json spicetify_theme + spicetify_scheme (e.g.
+# catppuccin/mocha, Sleek/Nord). Both are patched into Spotify's own files,
+# so a change needs `spicetify apply`, which restarts Spotify when it is
+# running (playback stops for a few seconds; accepted). Not running: apply
 # with -n so Spotify isn't launched. In the background (apply takes seconds),
-# detached so it outlives this script. Same flavour already: nothing to do.
-# Log: $XDG_STATE_HOME/theme/spicetify.log
-flavor=$(jq -r '.theme.flavor // empty' "$palette")
-cfg_ini="${XDG_CONFIG_HOME:-$HOME/.config}/spicetify/config-xpui.ini"
-if command -v spicetify >/dev/null && [ -n "$flavor" ] \
-    && ! grep -qE "^color_scheme[[:space:]]*=[[:space:]]*$flavor\$" "$cfg_ini" 2>/dev/null; then
-    restart=-n; pgrep -x spotify >/dev/null && restart=
-    setsid -f sh -c 'spicetify -q config color_scheme "$1" && spicetify -q $2 apply' \
-        sh "$flavor" "$restart" > "$state/spicetify.log" 2>&1
+# detached so it outlives this script. Same theme + scheme: nothing to do.
+# The theme folder must be installed once (RUNBOOK, Apps); missing: skipped
+# with a notification. Log: $XDG_STATE_HOME/theme/spicetify.log
+sp_theme=$(jq -r '.theme.spicetify_theme // empty' "$palette")
+sp_scheme=$(jq -r '.theme.spicetify_scheme // empty' "$palette")
+sp_dir="${XDG_CONFIG_HOME:-$HOME/.config}/spicetify"
+ini_is() { grep -qE "^$1[[:space:]]*=[[:space:]]*$2\$" "$sp_dir/config-xpui.ini" 2>/dev/null; }
+if command -v spicetify >/dev/null && [ -n "$sp_theme" ] && [ -n "$sp_scheme" ] \
+    && ! { ini_is current_theme "$sp_theme" && ini_is color_scheme "$sp_scheme"; }; then
+    if [ -d "$sp_dir/Themes/$sp_theme" ]; then
+        restart=-n; pgrep -x spotify >/dev/null && restart=
+        setsid -f sh -c 'spicetify -q config current_theme "$1" color_scheme "$2" && spicetify -q $3 apply' \
+            sh "$sp_theme" "$sp_scheme" "$restart" > "$state/spicetify.log" 2>&1
+    else
+        notify-send -a theme "Spotify theme not installed" "$sp_dir/Themes/$sp_theme is missing (RUNBOOK, Apps)" || true
+    fi
 fi

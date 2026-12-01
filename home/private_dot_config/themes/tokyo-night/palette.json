@@ -1,5 +1,5 @@
 {
-  "_why": "Tokyo Night for theme-pick (SUPER+Shift+T), same keys as catppuccin-mocha. Colours from HyDE's Tokyo Night theme; roles it lacks from tokyonight.nvim storm (sources per key: _sources). Bar and hyprlock stay Mocha (O4). flavor stays mocha (Spicetify/Vesktop, R18b).",
+  "_why": "Tokyo Night for theme-pick (SUPER+Shift+T), same keys as catppuccin-mocha. Colours from HyDE's Tokyo Night theme; roles it lacks from tokyonight.nvim storm (sources per key: _sources). Bar and hyprlock stay Mocha (O4). Spotify: Spicetify Sleek [TokyoNight] (spicetify-themes); Discord: ashtrath/Tokyo-Night (R18b).",
   "theme": {
     "id": "tokyo-night",
     "name": "Tokyo Night",
@@ -8,7 +8,9 @@
     "shadow": "16161e",
     "opacity_active": 0.9,
     "opacity_inactive": 0.75,
-    "flavor": "mocha",
+    "spicetify_theme": "Sleek",
+    "spicetify_scheme": "TokyoNight",
+    "vesktop_css": "https://raw.githubusercontent.com/ashtrath/Tokyo-Night/main/themes/tokyo-night.theme.css",
     "nvim_style": "night",
     "color_scheme": "prefer-dark",
     "rosewater": "cfc9c2",
