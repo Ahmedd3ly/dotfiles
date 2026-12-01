@@ -1,0 +1,19 @@
+; <client>: Odoo <version>, local dev only
+[options]
+addons_path = ~/Projects/odoo/versions/<version>/odoo/addons,~/Projects/odoo/versions/<version>/enterprise,~/Projects/odoo/clients/<client>/src
+data_dir = ~/.local/share/odoo/<vNN>
+; Master password (database manager). Odoo's default here; put your own in
+; ~/.config/odoo/client.conf.template (chezmoi writes it only if missing).
+admin_passwd = admin
+
+; Database
+db_user = odoo
+db_password = odoo
+dbfilter = ^<client>_
+db_host = 127.0.0.1
+
+; Web & Dev Server
+http_interface = 127.0.0.1
+http_port = 8069
+list_db = True
+log_level = info
