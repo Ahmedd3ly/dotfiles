@@ -17,8 +17,9 @@
    theme-pick, SUPER+Shift+T), the same palette.json kitty uses. Midnight
    (refact0r/midnight-discord, MIT) is built to be recoloured through
    variables, so this file only sets those; Catppuccin's Discord CSS has its
-   colours baked in. Midnight sets its variables on body, so these do too,
-   after the @import (which must stay the first rule).
+   colours baked in. Midnight keeps fonts/layout on body and colours on
+   :root, so these do the same, after the @import (which must stay first):
+   on :root, its accent and status variables then resolve to these colours.
    Fonts: Noto Naskh Arabic in Discord's stacks. Chromium falls back per
    character with the app locale (en), so the fontconfig rule for lang=ar
    (fontconfig/conf.d/60-arabic-naskh.conf) never fires here. Naming Naskh
@@ -30,6 +31,11 @@ body {
   --font-primary: "gg sans", "Noto Naskh Arabic", "Noto Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-display: "gg sans", "Noto Naskh Arabic", "Noto Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-headline: "ABC Ginto Nord", "gg sans", "Noto Naskh Arabic", "Noto Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+:root {
+  /* badges, alerts, mute/deafen: red as in stock Discord (Midnight: accent) */
+  --accent-new: var(--red-2);
 
   /* text, brightest to dimmest (text-0, on coloured elements, stays bg-4) */
   --text-1: #{{ theme.text }};
