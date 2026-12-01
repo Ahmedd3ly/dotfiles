@@ -1,5 +1,5 @@
 {
-  "_why": "Nordic Blue for theme-pick (SUPER+Shift+T), same keys as catppuccin-mocha. Colours from HyDE's Nordic Blue theme; roles it lacks from the Nordic-Blue GTK theme in the same branch (sources per key: _sources). Bar and hyprlock stay Mocha (O4). Spotify and Discord take these colours too (matugen: spicetify-color.ini, vesktop-quickcss.css).",
+  "_why": "Nordic Blue for theme-pick (SUPER+Shift+T), same keys as catppuccin-mocha (its _why explains them). Colours from HyDE's Nordic Blue theme; roles it lacks from the Nordic-Blue GTK theme in the same branch. _sources cites each colour; shadow is crust.",
   "theme": {
     "id": "nordic-blue",
     "name": "Nordic Blue",

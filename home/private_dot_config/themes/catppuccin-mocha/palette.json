@@ -1,5 +1,5 @@
 {
-  "_why": "One theme for theme-pick (SUPER+Shift+T): neutrals and light/dark mode. wall-set passes this file to matugen (--import-json), so templates read {{ theme.<key> }}; hex without #. Accents still come from the wallpaper. Wallpapers: ~/Pictures/Wallpapers/<id>/.",
+  "_why": "Catppuccin Mocha for theme-pick (SUPER+Shift+T): neutrals, light/dark mode, GTK theme, window opacity and nvim style. wall-set passes this file to matugen (--import-json), so templates read {{ theme.<key> }}; hex without #. Accents come from the wallpaper; the bar and hyprlock stay Mocha in every theme. ansi_* are kitty's terminal colours where they differ from the roles. Wallpapers: ~/Pictures/Wallpapers/<id>/.",
   "theme": {
     "id": "catppuccin-mocha",
     "name": "Catppuccin Mocha",
