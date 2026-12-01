@@ -66,7 +66,9 @@ sp_dir="${XDG_CONFIG_HOME:-$HOME/.config}/spicetify"
 if command -v spicetify >/dev/null && [ -n "$sp_theme" ] && [ -n "$sp_scheme" ]; then
     if [ -d "$sp_dir/Themes/$sp_theme" ]; then
         # The "already set" check runs inside the lock, after earlier switches.
-        setsid -f flock "$state/spicetify.lock" sh -c '
+        # flock -o: the lock fd is not inherited by sh, so the relaunched
+        # Spotify can't keep holding the lock (it did: switches queued behind it).
+        setsid -f flock -o "$state/spicetify.lock" sh -c '
             ini_is() { grep -qE "^$1[[:space:]]*=[[:space:]]*$2\$" "$3" 2>/dev/null; }
             ini_is current_theme "$1" "$3" && ini_is color_scheme "$2" "$3" && exit 0
             spicetify config current_theme "$1" color_scheme "$2" && spicetify -n apply || exit 1
