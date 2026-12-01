@@ -1,3 +1,8 @@
-/* Same palette as GTK 3; one place to edit. */
+/* █▀▀ ▀█▀ █▄▀
+ * █▄█ ░█░ █░█
+ *
+ * Why: libadwaita and GTK 4 apps in the matugen colours: imports GTK 3's files,
+ * so one render recolours both.
+ */
 @import url("../gtk-3.0/palette.css");
 @import url("../gtk-3.0/accents.css");

@@ -1,3 +1,9 @@
+/* █▀▀ ▀█▀ █▄▀
+ * █▄█ ░█░ █░█
+ *
+ * Why: GTK 3's user stylesheet: matugen's palette (theme neutrals) and accents
+ * (wallpaper) as named colours, then Thunar's look.
+ */
 @import url("palette.css");   /* theme neutrals (matugen) */
 @import url("accents.css");
 @import url("thunar.css");

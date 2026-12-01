@@ -1,15 +1,12 @@
 /* ▀█▀ █░█ █░█ █▄░█ ▄▀█ █▀█
  * ░█░ █▀█ █▄█ █░▀█ █▀█ █▀▄
  *
- * Why: Thunar in the same language as the bar islands and rofi: darker
- * sidebar, no divider lines, rounded accent selection. Colours come from
- * palette.css + accents.css (named colours), so theme and wallpaper
- * changes recolour this file for free.
- * Thunar windows carry the "thunar" style class; inspect live with
- * GTK_DEBUG=interactive thunar.
+ * Why: Thunar in the bar's and rofi's style: no divider lines, rounded accent
+ * selection. Named colours (palette.css, accents.css), so it follows theme and wallpaper.
+ * Selectors use Thunar's "thunar" class; inspect with GTK_DEBUG=interactive thunar.
  */
 
-/* Sidebar: one shade darker than the file grid, no border */
+/* Sidebar: the theme's sidebar colour, no border */
 .thunar .sidebar,
 .thunar .sidebar .view {
     background-color: @sidebar_bg_color;
@@ -44,7 +41,7 @@
     border-radius: 10px;
 }
 
-/* Location bar: pill like the bar islands */
+/* Path bar and location entry: rounded like the selection */
 .thunar .path-bar button,
 .thunar toolbar entry {
     border-radius: 10px;
