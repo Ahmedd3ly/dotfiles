@@ -1,4 +1,6 @@
-# ── gaming.lst ────────────────────────────────────────────────────────────────
+# █▀▀ ▄▀█ █▀▄▀█ █ █▄░█ █▀▀
+# █▄█ █▀█ █░▀░█ █ █░▀█ █▄█
+#
 # Why: games (chezmoi data gaming). Needs [multilib] (system/common pacman.conf);
 # the 32-bit drivers are in hw/<gpu>.gaming.lst.
 # Format: one package per line, # reason. (AUR) lines say why no official package fits.

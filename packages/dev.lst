@@ -1,4 +1,6 @@
-# ── dev.lst ───────────────────────────────────────────────────────────────────
+# █▀▄ █▀▀ █░█
+# █▄▀ ██▄ ▀▄▀
+#
 # Why: development: LazyVim tooling, Node, Python, .NET 10 (chezmoi data dev).
 # Format: one package per line, # reason. (AUR) lines say why no official package fits.
 

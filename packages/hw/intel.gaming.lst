@@ -1,4 +1,6 @@
-# ── hw/intel.gaming.lst ───────────────────────────────────────────────────────
+# █ █▄░█ ▀█▀ █▀▀ █░░   █▀▀ ▄▀█ █▀▄▀█ █ █▄░█ █▀▀
+# █ █░▀█ ░█░ ██▄ █▄▄   █▄█ █▀█ █░▀░█ █ █░▀█ █▄█
+#
 # Why: 32-bit Intel drivers for Steam (gaming + Intel GPU). Needs [multilib].
 # Format: one package per line, # reason. (AUR) lines say why no official package fits.
 

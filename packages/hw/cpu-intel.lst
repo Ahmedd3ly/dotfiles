@@ -1,4 +1,6 @@
-# ── hw/cpu-intel.lst ──────────────────────────────────────────────────────────
+# █▀▀ █▀█ █░█ ▄▄ █ █▄░█ ▀█▀ █▀▀ █░░
+# █▄▄ █▀▀ █▄█ ░░ █ █░▀█ ░█░ ██▄ █▄▄
+#
 # Why: CPU microcode, read by pacstrap with base.lst (chezmoi data cpu).
 # Format: one package per line, # reason. (AUR) lines say why no official package fits.
 

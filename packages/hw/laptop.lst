@@ -1,4 +1,6 @@
-# ── hw/laptop.lst ─────────────────────────────────────────────────────────────
+# █░░ ▄▀█ █▀█ ▀█▀ █▀█ █▀█
+# █▄▄ █▀█ █▀▀ ░█░ █▄█ █▀▀
+#
 # Why: laptops (chezmoi data laptop).
 # Format: one package per line, # reason. (AUR) lines say why no official package fits.
 

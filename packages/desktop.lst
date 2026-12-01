@@ -1,4 +1,6 @@
-# ── desktop.lst ───────────────────────────────────────────────────────────────
+# █▀▄ █▀▀ █▀ █▄▀ ▀█▀ █▀█ █▀█
+# █▄▀ ██▄ ▄█ █░█ ░█░ █▄█ █▀▀
+#
 # Why: the Hyprland desktop: session, bar, menus, audio, capture, theming, fonts, apps.
 # Not listed (hard dependencies of hyprland): mesa, lua, xorg-xwayland.
 # Format: one package per line, # reason. (AUR) lines say why no official package fits.
@@ -16,14 +18,14 @@ hyprsunset                      # night light
 waybar                          # the bar
 rofi                            # launcher, power menu, clipboard and wallpaper pickers
 mako                            # notifications
-libnotify                       # notify-send, called by 11 scripts in ~/.local/bin
+libnotify                       # notify-send, for the scripts in ~/.local/bin
 awww                            # wallpaper daemon with transitions
 python-pillow                   # wall-cache crops wallpaper thumbnails (no ImageMagick)
 matugen                         # wallpaper -> accent colours, written through templates
 pipewire                        # audio server; we ship pipewire.conf.d/60-rnnoise.conf
 pipewire-alsa                   # ALSA apps go through PipeWire
 pipewire-pulse                  # PulseAudio apps go through PipeWire (pactl in record)
-wireplumber                     # session manager; wpctl is used by osd and the volume binds
+wireplumber                     # session manager; osd (the volume keys) calls wpctl
 pavucontrol                     # GUI mixer
 noise-suppression-for-voice     # RNNoise plugin for the mic filter (60-rnnoise.conf)
 playerctl                       # media keys and bar-media

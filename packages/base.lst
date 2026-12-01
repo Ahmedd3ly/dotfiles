@@ -1,4 +1,6 @@
-# ── base.lst ──────────────────────────────────────────────────────────────────
+# █▄▄ ▄▀█ █▀ █▀▀
+# █▄█ █▀█ ▄█ ██▄
+#
 # Why: the pacstrap set: what the new system needs to boot, log in and fetch
 # this repo. pacstrap reads it with hw/cpu-<vendor>.lst (install/ARCH_INSTALL.md).
 # Format: one package per line, # reason. (AUR) lines say why no official package fits.

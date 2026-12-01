@@ -1,4 +1,6 @@
-# ── hw/nvidia.gaming.lst ──────────────────────────────────────────────────────
+# █▄░█ █░█ █ █▀▄ █ ▄▀█   █▀▀ ▄▀█ █▀▄▀█ █ █▄░█ █▀▀
+# █░▀█ ▀▄▀ █ █▄▀ █ █▀█   █▄█ █▀█ █░▀░█ █ █░▀█ █▄█
+#
 # Why: 32-bit NVIDIA driver for Steam (gaming + NVIDIA GPU). Needs [multilib].
 # Format: one package per line, # reason. (AUR) lines say why no official package fits.
 
