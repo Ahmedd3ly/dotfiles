@@ -58,3 +58,4 @@ Why: records <the decision in one line>.
 | [0009](0009-gpu-off-on-battery-boots.md) | gpu-off: the dGPU leaves the PCI bus on battery boots | accepted, as built |
 | [0010](0010-generic-profile-z16-overlay.md) | Machine-generic repo; the Z16 is an opt-in overlay named `z16` | accepted, 2026-11-29 |
 | [0011](0011-four-gpu-profiles.md) | Four GPU profiles: intel, amd, nvidia, hybrid-intel-nvidia | accepted, 2026-11-29 |
+| [0012](0012-optional-groups.md) | Optional groups: dev and gaming default on, Odoo work off | accepted, 2026-11-29 |
