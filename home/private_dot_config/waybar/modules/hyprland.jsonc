@@ -1,11 +1,15 @@
-// Hyprland state: workspaces, focused window title, keyboard layout.
+// █░█ █▄█ █▀█ █▀█ █░░ ▄▀█ █▄░█ █▀▄
+// █▀█ ░█░ █▀▀ █▀▄ █▄▄ █▀█ █░▀█ █▄▀
+//
+// Why: Hyprland's state on the bar: workspaces, focused window title,
+// keyboard layout.
 {
   "hyprland/workspaces": {
     "all-outputs": true,
     "active-only": false,
     "tooltip": false,
     // Dots like a radio set: solid = current, ringed = has windows, ring = empty.
-    // "visible" = shown on the other monitor (dimmed in style.css).
+    // "visible" (shown on the other monitor) gets the same solid dot.
     "format": "{icon}",
     "format-icons": {
       "active": "󰄯",
@@ -15,7 +19,7 @@
       "empty": "󰐽"
     },
     // 1-7 always shown, the same seven on both bars ([] = every output).
-    // Waybar draws them itself; Hyprland keeps none persistent (monitors.lua).
+    // Waybar draws them itself; Hyprland itself keeps none persistent.
     // Avoid "*": 7, which makes seven per monitor and splits the lists.
     "persistent-workspaces": {
       "1": [],

@@ -1,20 +1,12 @@
 /* █░█░█ ▄▀█ █▄█ █▄▄ ▄▀█ █▀█
  * ▀▄▀▄▀ █▀█ ░█░ █▄█ █▀█ █▀▄
  *
- * Why: HyDE's island look, rebuilt by hand from its defaults.css and
- * groups/{pill,pill-in,leaf,leaf-inverse}.css, top bar only. Pure look.
- * Colours: theme.css (static Mocha) + accents.css (matugen).
- *
- * Spacing system (one value per job, so every island reads the same):
- *   radius            10pt everywhere (matches Hyprland's window rounding)
- *   island gap        2em between islands (1em margin on each facing side)
- *   island inset      island padding 1em + label padding/margin 0.2em each
- *                     = 1.4em from an island's edge to its text
- *   module gap        0.4em between modules inside an island (label margins)
- *   icon to text      a double space inside each module's format string
- *   vertical          0.3em above and below every island
- * em follows each element's own font-size, so the small-font parts (the
- * workspace dots) use px instead, sized to land on the same 1.4em.
+ * Why: HyDE's island look, rebuilt by hand from its defaults.css and group
+ * CSS (pill, pill-in, leaf, leaf-inverse). Colours: theme.css + accents.css.
+ * Spacing, one value per job: radius 10pt (Hyprland's rounding); 2em between
+ * islands; 1.4em from an island's edge to its text (padding 1em + label 0.2em
+ * + 0.2em); 0.4em between modules; 0.3em above and below; icon to text, a
+ * double space in the format. The 7px dots use px, sized to the same 1.4em.
  */
 
 @import "theme.css";
@@ -85,7 +77,7 @@ window#waybar {
     margin: 0.3em 1em;      /* mirror of #leaf */
 }
 
-/* ---- Workspaces: active one stretches, bouncy transitions -------------- */
+/* ---- Workspaces: base rules; #accent below overrides colours and size -- */
 
 #workspaces {
     padding: 0;
@@ -114,9 +106,8 @@ window#waybar {
 }
 
 /* ---- Accent block: menu + workspaces ----------------------------------
- * One gradient (wb-acc-start -> wb-act-end: accents.css, accents-end.css)
- * under the logo and the dots; children stay transparent. White ink, ~6.5:1. Dots: solid = current,
- * ringed = has windows, ring = empty. */
+ * One gradient (wb-acc-start -> wb-act-end) under the logo and the dots;
+ * children stay transparent, white ink (6.5:1 on the start colour). */
 
 #pill.left1 {
     padding: 0;
@@ -134,20 +125,6 @@ window#waybar {
     margin: 0;
     padding: 0 1em;
 }
-
-/* Optional "/" cut on the right end (GTK3 has no clip-path): an 18px strip
- * painted in the island fill. To enable, replace the #accent rules above with:
- *
- *   background-image:
- *       linear-gradient(to top left, @main-bg 45%, alpha(@main-bg, 0) 55%),
- *       linear-gradient(to right, @wb-acc-start, @wb-act-end);
- *   background-size: 18px 100%, 100% 100%;
- *   background-position: right top, left top;
- *   background-repeat: no-repeat;
- *   border-radius: 10pt 6px 0 10pt;
- *   padding: 0 29px 0 1em;
- *
- * "\" instead: "to bottom left", radius 10pt 0 6px 10pt. Sharper: 48%/52%. */
 
 #accent #custom-menu {
     font-size: 12px;
@@ -252,9 +229,8 @@ button {
 
 /* ---- Tooltips and menus ------------------------------------------------- */
 
-/* Text colour set explicitly: the GTK theme follows the desktop theme, and
- * light adw-gtk3 would put dark menu text / white tooltip text on this
- * always-dark bar. */
+/* Colours set explicitly, so tooltips and tray menus match the bar whatever
+ * the GTK theme (it follows the desktop theme; the bar stays Mocha). */
 tooltip * {
     background: transparent;
     border: none;

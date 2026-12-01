@@ -1,8 +1,9 @@
-// Clock island: a hollow-icon 12-hour time. Hovering it slides out the date;
-// hovering the date shows waybar's built-in calendar tooltip (no extra
-// package or script). On the date: right-click toggles month/year view,
-// scroll moves a month (or a year), left-click jumps back to today.
-// Colours: static Mocha via markup (text colours never follow the wallpaper).
+// █▀▀ █░░ █▀█ █▀▀ █▄▀
+// █▄▄ █▄▄ █▄█ █▄▄ █░█
+//
+// Why: 12-hour time; hover slides out the date, whose tooltip is waybar's
+// own calendar (right-click: month/year, scroll: shift, click: today).
+// Colours: static Mocha markup, like the rest of the bar's text.
 {
   "group/clock-cal": {
     "orientation": "inherit",

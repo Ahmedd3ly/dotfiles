@@ -1,4 +1,8 @@
-// Volume with a hover drawer for the microphone. wpctl only (no pamixer).
+// ▄▀█ █░█ █▀▄ █ █▀█
+// █▀█ █▄█ █▄▀ █ █▄█
+//
+// Why: volume, with the microphone in a hover drawer. wpctl for the
+// clicks (no pamixer); right-click opens pavucontrol on that tab.
 {
   "group/volumecontrol": {
     "orientation": "inherit",

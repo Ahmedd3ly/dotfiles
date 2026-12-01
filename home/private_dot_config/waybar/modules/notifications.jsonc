@@ -1,6 +1,8 @@
-// Notification bell (replaces HyDE's custom/swaync): do-not-disturb toggle,
-// red dot while mako holds notifications (bar-bell).
-// The "do-not-disturb" mode is defined in ~/.config/mako/config.
+// █▄░█ █▀█ ▀█▀ █ █▀▀ █ █▀▀ ▄▀█ ▀█▀ █ █▀█ █▄░█ █▀
+// █░▀█ █▄█ ░█░ █ █▀░ █ █▄▄ █▀█ ░█░ █ █▄█ █░▀█ ▄█
+//
+// Why: the notification bell (bar-bell): red dot while mako holds
+// notifications, click toggles do-not-disturb (mode in ~/.config/mako/config).
 {
   "custom/notifications": {
     "exec": "$HOME/.local/bin/bar-bell",

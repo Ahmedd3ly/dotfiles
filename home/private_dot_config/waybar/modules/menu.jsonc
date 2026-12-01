@@ -1,4 +1,7 @@
-// Launcher button (replaces HyDE's custom/hyde-menu).
+// █▀▄▀█ █▀▀ █▄░█ █░█
+// █░▀░█ ██▄ █░▀█ █▄█
+//
+// Why: the launcher button: apps on left-click, power menu on right-click.
 {
   "custom/menu": {
     "format": " ",

@@ -1,6 +1,9 @@
-// Weather for a fixed city. bar-weather serves a cache and only touches the
-// network when the cache is older than its TTL (3 h) or a fetch failed, so
-// this 60 s poll is cheap and a boot without network recovers within a minute.
+// █░█░█ █▀▀ ▄▀█ ▀█▀ █░█ █▀▀ █▀█
+// ▀▄▀▄▀ ██▄ █▀█ ░█░ █▀█ ██▄ █▀▄
+//
+// Why: weather for a fixed city. bar-weather serves a cache and fetches only
+// when it's older than 3 h or the last fetch failed, so this 60 s poll is
+// cheap and a boot without network recovers within a minute.
 {
   "custom/weather": {
     "exec": "$HOME/.local/bin/bar-weather",

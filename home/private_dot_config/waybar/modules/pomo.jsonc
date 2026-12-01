@@ -1,7 +1,9 @@
-// Pomodoro timer (pomo): idle icon, or minutes left in a focus block/break.
-// Why: a glanceable countdown in the toggles island (right1, last); focus
-// blocks also switch the bell to do-not-disturb.
-// pomo signals 14 on every change; the 10 s poll only advances the minutes.
+// █▀█ █▀█ █▀▄▀█ █▀█
+// █▀▀ █▄█ █░▀░█ █▄█
+//
+// Why: a glanceable pomodoro countdown (pomo), last in the toggles island;
+// focus blocks also switch the bell to do-not-disturb. pomo signals 14 on
+// every change; the 10 s poll only advances the minutes.
 {
   "custom/pomo": {
     "exec": "$HOME/.local/bin/pomo status",

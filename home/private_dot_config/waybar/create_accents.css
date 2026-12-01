@@ -6,11 +6,9 @@
  * ██████╔╝╚█████╔╝  ██║░╚███║╚█████╔╝░░░██║░░░  ███████╗██████╔╝██║░░░██║░░░
  * ╚═════╝░░╚════╝░  ╚═╝░░╚══╝░╚════╝░░░░╚═╝░░░  ╚══════╝╚═════╝░╚═╝░░░╚═╝░░░
  *
- * Seed: placeholder accents until the first wall-set, written by chezmoi only
- * if this file is missing. Mocha subtext0 and pink; a deep blue and grey for
- * the accent block, dark enough for its white ink like matugen's tone 40.
- * matugen overwrites it from ~/.config/matugen/templates/waybar-accents.css
- * on every wall-set; edits here are overwritten.
+ * Why: placeholder accents until the first wall-set, which overwrites this from
+ * ~/.config/matugen/templates/waybar-accents.css (chezmoi writes it if missing).
+ * Mocha subtext0 and pink; a blue and grey dark enough for the block's white ink.
  */
 @define-color wb-act-bg #a6adc8;
 @define-color wb-hvr-bg #f5c2e7;

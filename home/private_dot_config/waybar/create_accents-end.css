@@ -6,8 +6,7 @@
  * ██████╔╝╚█████╔╝  ██║░╚███║╚█████╔╝░░░██║░░░  ███████╗██████╔╝██║░░░██║░░░
  * ╚═════╝░░╚════╝░  ╚═╝░░╚══╝░╚════╝░░░░╚═╝░░░  ╚══════╝╚═════╝░╚═╝░░░╚═╝░░░
  *
- * Seed, written by chezmoi only if this file is missing (style.css imports
- * it). wall-set rewrites it on every wallpaper: the 2nd dominant colour as
- * wb-act-end when its hue is close to the main one, else only this comment
- * (accents.css's fallback end then applies).
+ * Why: style.css imports it, so it must exist (chezmoi writes it if missing).
+ * wall-set rewrites it: the wallpaper's 2nd colour as wb-act-end when its hue
+ * is within 125° of the main one, else a comment (accents.css's end applies).
  */

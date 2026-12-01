@@ -1,12 +1,14 @@
-/* Colours, from HyDE's "Catppuccin Mocha" waybar.theme. Static Mocha
- * neutrals and text in EVERY theme (theme-pick does not touch the bar: it
- * stays dark on purpose). The two accent backgrounds (wb-act-bg, wb-hvr-bg)
- * live in accents.css, which matugen generates from the wallpaper. */
+/* ▀█▀ █░█ █▀▀ █▀▄▀█ █▀▀
+ * ░█░ █▀█ ██▄ █░▀░█ ██▄
+ *
+ * Why: the bar's fixed colours, HyDE's Catppuccin Mocha: the bar stays dark
+ * in every theme (theme-pick doesn't touch it). The wallpaper accents are in
+ * accents.css (matugen). */
 
 @define-color bar-bg    rgba(0, 0, 0, 0.1);   /* near-clear: the blurred wallpaper shows through (HyDE Mocha value) */
 @define-color main-bg   #11111b;              /* crust: island fill */
 @define-color main-fg   #cdd6f4;              /* text */
 
 /* Text on the accent backgrounds: static, so it always reads. */
-@define-color wb-act-fg #313244;              /* on active workspace */
-@define-color wb-hvr-fg #313244;              /* on hover */
+@define-color wb-act-fg #313244;              /* on wb-act-bg (menu hover) */
+@define-color wb-hvr-fg #313244;              /* on wb-hvr-bg */

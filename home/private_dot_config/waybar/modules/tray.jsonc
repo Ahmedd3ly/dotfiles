@@ -1,4 +1,7 @@
-// System tray hidden behind an arrow; hover to reveal.
+// ▀█▀ █▀█ ▄▀█ █▄█
+// ░█░ █▀▄ █▀█ ░█░
+//
+// Why: the system tray, hidden behind an arrow until hovered.
 {
   "group/hide-tray": {
     "orientation": "inherit",

@@ -1,8 +1,9 @@
-// Media: one custom module fed by bar-media (playerctl), "title - artist"
-// while playing or paused, "nothing playing" otherwise, so the island is
-// never empty. Hover slides out previous / play-pause / next. Replaces
-// waybar's mpris module, which stayed blank here while playerctl saw the
-// player.
+// █▀▄▀█ █▀▀ █▀▄ █ ▄▀█
+// █░▀░█ ██▄ █▄▀ █ █▀█
+//
+// Why: what's playing, from bar-media (playerctl --follow), "nothing
+// playing" when idle so the island is never empty; hover slides out the
+// controls. waybar's mpris module stayed blank here while playerctl worked.
 {
   "group/mediaplayer": {
     "orientation": "inherit",

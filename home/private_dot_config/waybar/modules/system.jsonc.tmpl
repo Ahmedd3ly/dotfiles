@@ -1,5 +1,8 @@
-// CPU, memory, CPU temperature. Reads sysfs directly: no scripts, no
-// nvidia-smi (that would wake the dGPU).
+// █▀ █▄█ █▀ ▀█▀ █▀▀ █▀▄▀█
+// ▄█ ░█░ ▄█ ░█░ ██▄ █░▀░█
+//
+// Why: CPU, memory and temperatures, read from sysfs: no scripts and no
+// nvidia-smi, which would wake the dGPU.
 {
   "cpu": {
     "interval": 10,
@@ -16,10 +19,9 @@
     "tooltip-format": "Memory {percentage}%  ·  {used:0.2f} / {total:0.2f} GiB\nSwap {swapUsed:0.2f} / {swapTotal:0.2f} GiB"
   },
 {{- if eq .hardware "z16" }}
-  // SEN4 (thermal_zone2): read 49 °C next to the CPU's 62 °C in the HyDE-era
-  // bar, which is where its GPU reading came from. ACPI sensor, so reading
-  // it never wakes the NVIDIA GPU. Unverified as *the* GPU sensor: compare
-  // once with nvidia-smi while the GPU is awake.
+  // SEN4 (thermal_zone2): the HyDE-era bar's GPU reading. An ACPI sensor, so it
+  // never wakes the NVIDIA GPU. Unverified as *the* GPU sensor: compare once
+  // with nvidia-smi while the GPU is awake.
   "temperature#gpu": {
     "thermal-zone": 2,
     "warning-threshold": 55,  // HyDE's GPU thresholds: orange from 55, red from 65
