@@ -66,3 +66,4 @@ Why: records <the decision in one line>.
 | [0018](0018-f9-f11-volume.md) | F9, F10, F11 stay volume keys | accepted, 2026-11-29 |
 | [0019](0019-super-r-reload-shift-r-record.md) | SUPER+R reloads Hyprland, SUPER+Shift+R records | accepted, 2026-11-30 |
 | [0020](0020-rofi-layouts-9-2-3.md) | Three rofi layouts: 9 (launcher), 2 (windows), 3 (files) | accepted, 2026-11-29 |
+| [0021](0021-odoo-dotnet-neovim.md) | The Odoo and .NET Neovim setup is in the repo; Odoo lives in `~/Projects/odoo` | accepted, 2026-11-29 |
