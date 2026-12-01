@@ -51,3 +51,4 @@ Why: records <the decision in one line>.
 | [0002](0002-chezmoiroot-home.md) | `.chezmoiroot` points chezmoi at `home/` | accepted, 2026-11-30 |
 | [0003](0003-hyprland-lua-config.md) | Hyprland is configured in Lua only | accepted, as built |
 | [0004](0004-no-display-manager.md) | No display manager: tty1 autologin, hyprlock as the login screen | accepted, 2026-12-01 |
+| [0005](0005-uwsm-from-tty1.md) | uwsm starts Hyprland from the tty1 login shell (`exec`) | accepted, as built |
