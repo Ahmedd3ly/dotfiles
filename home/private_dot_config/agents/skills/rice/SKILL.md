@@ -33,7 +33,7 @@ Two layers, both rendered by matugen on every `wall-set <image>`:
   *theme*: ~/.config/themes/<id>/palette.json (catppuccin-mocha,
   tokyo-night, nordic-blue; all dark, light themes were dropped as too
   bright). Same Catppuccin-named keys in each. The bar (waybar/theme.css)
-  and hyprlock stay Mocha in every theme on purpose (O4). Passed with
+  and hyprlock stay Mocha in every theme, by choice. Passed with
   `--import-json`; templates read `{{ theme.<key> }}` (hex without #) into
   each app's `palette.*` file.
 - **Accents** come from the wallpaper (`{{ colors.* }}`, `-m` = theme mode)
