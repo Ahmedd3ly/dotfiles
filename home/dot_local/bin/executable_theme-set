@@ -52,23 +52,29 @@ $g gtk-theme    "$(jq -r .theme.gtk "$palette")"
 if pgrep -x Thunar >/dev/null; then thunar -q || true; fi
 
 # Spotify (Spicetify): palette.json spicetify_theme + spicetify_scheme (e.g.
-# catppuccin/mocha, Sleek/Nord). Both are patched into Spotify's own files,
-# so a change needs `spicetify apply`, which restarts Spotify when it is
-# running (playback stops for a few seconds; accepted). Not running: apply
-# with -n so Spotify isn't launched. In the background (apply takes seconds),
-# detached so it outlives this script. Same theme + scheme: nothing to do.
+# catppuccin/mocha, Sleek/Nord), patched into Spotify's own files by
+# `spicetify apply`. Spicetify's own restart kills Spotify and never brings
+# it back here (no `spotify` command, only spotify-launcher; tested), so:
+# apply -n (leaves Spotify running), then stop it and start spotify-launcher
+# when it was running. A lock runs rapid switches one after another, last
+# wins. Detached, so it outlives this script. Same theme + scheme: nothing.
 # The theme folder must be installed once (RUNBOOK, Apps); missing: skipped
 # with a notification. Log: $XDG_STATE_HOME/theme/spicetify.log
 sp_theme=$(jq -r '.theme.spicetify_theme // empty' "$palette")
 sp_scheme=$(jq -r '.theme.spicetify_scheme // empty' "$palette")
 sp_dir="${XDG_CONFIG_HOME:-$HOME/.config}/spicetify"
-ini_is() { grep -qE "^$1[[:space:]]*=[[:space:]]*$2\$" "$sp_dir/config-xpui.ini" 2>/dev/null; }
-if command -v spicetify >/dev/null && [ -n "$sp_theme" ] && [ -n "$sp_scheme" ] \
-    && ! { ini_is current_theme "$sp_theme" && ini_is color_scheme "$sp_scheme"; }; then
+if command -v spicetify >/dev/null && [ -n "$sp_theme" ] && [ -n "$sp_scheme" ]; then
     if [ -d "$sp_dir/Themes/$sp_theme" ]; then
-        restart=-n; pgrep -x spotify >/dev/null && restart=
-        setsid -f sh -c 'spicetify -q config current_theme "$1" color_scheme "$2" && spicetify -q $3 apply' \
-            sh "$sp_theme" "$sp_scheme" "$restart" > "$state/spicetify.log" 2>&1
+        # The "already set" check runs inside the lock, after earlier switches.
+        setsid -f flock "$state/spicetify.lock" sh -c '
+            ini_is() { grep -qE "^$1[[:space:]]*=[[:space:]]*$2\$" "$3" 2>/dev/null; }
+            ini_is current_theme "$1" "$3" && ini_is color_scheme "$2" "$3" && exit 0
+            spicetify config current_theme "$1" color_scheme "$2" && spicetify -n apply || exit 1
+            pgrep -x spotify >/dev/null || exit 0
+            pkill -x spotify
+            for _ in $(seq 50); do pgrep -x spotify >/dev/null || break; sleep 0.2; done
+            setsid -f spotify-launcher >/dev/null 2>&1' \
+            sh "$sp_theme" "$sp_scheme" "$sp_dir/config-xpui.ini" > "$state/spicetify.log" 2>&1
     else
         notify-send -a theme "Spotify theme not installed" "$sp_dir/Themes/$sp_theme is missing (RUNBOOK, Apps)" || true
     fi
