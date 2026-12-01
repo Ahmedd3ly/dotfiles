@@ -55,3 +55,4 @@ Why: records <the decision in one line>.
 | [0006](0006-matugen-over-wallbash.md) | matugen, not wallbash, derives the colours | accepted, as built |
 | [0007](0007-tlp-over-power-profiles-daemon.md) | TLP, not power-profiles-daemon, tunes power | accepted, as built |
 | [0008](0008-tlp-pd-for-the-bar.md) | tlp-pd stays, for the bar's profile switcher | accepted, 2026-11-29 |
+| [0009](0009-gpu-off-on-battery-boots.md) | gpu-off: the dGPU leaves the PCI bus on battery boots | accepted, as built |
