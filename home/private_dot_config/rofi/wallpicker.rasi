@@ -4,7 +4,7 @@
 // Why: HyDE's wallpaper selector look (selector.rasi): one row of square
 // thumbnails with the name underneath. wall-pick sets the column count and
 // window width for the focused monitor with -theme-str; colours come from
-// theme.rasi, so the highlight follows the wallpaper once Phase 8 templates it.
+// theme.rasi (the highlight follows the wallpaper: accents.rasi).
 // Thumbnails: ~/.cache/wall/thumbs (wall-cache --menu).
 
 configuration {
