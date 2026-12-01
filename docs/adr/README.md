@@ -56,3 +56,4 @@ Why: records <the decision in one line>.
 | [0007](0007-tlp-over-power-profiles-daemon.md) | TLP, not power-profiles-daemon, tunes power | accepted, as built |
 | [0008](0008-tlp-pd-for-the-bar.md) | tlp-pd stays, for the bar's profile switcher | accepted, 2026-11-29 |
 | [0009](0009-gpu-off-on-battery-boots.md) | gpu-off: the dGPU leaves the PCI bus on battery boots | accepted, as built |
+| [0010](0010-generic-profile-z16-overlay.md) | Machine-generic repo; the Z16 is an opt-in overlay named `z16` | accepted, 2026-11-29 |
