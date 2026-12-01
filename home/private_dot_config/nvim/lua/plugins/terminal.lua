@@ -1,5 +1,9 @@
--- Let the shell keep Ctrl+H/J/K/L (backspace, newline, kill-line, clear)
--- instead of LazyVim's window-navigation mappings in terminal mode.
+-- ▀█▀ █▀▀ █▀█ █▀▄▀█ █ █▄░█ ▄▀█ █░░
+-- ░█░ ██▄ █▀▄ █░▀░█ █ █░▀█ █▀█ █▄▄
+--
+-- Why: in the terminal, Ctrl+H/J/K/L go to the shell (backspace, newline,
+-- kill-line, clear), not to LazyVim's window navigation.
+
 return {
   {
     "folke/snacks.nvim",

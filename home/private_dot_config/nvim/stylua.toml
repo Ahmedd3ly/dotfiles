@@ -1,3 +1,8 @@
+# █▀ ▀█▀ █▄█ █░░ █░█ ▄▀█
+# ▄█ ░█░ ░█░ █▄▄ █▄█ █▀█
+#
+# Why: one Lua style for this config (LazyVim's starter defaults).
+
 indent_type = "Spaces"
 indent_width = 2
 column_width = 120

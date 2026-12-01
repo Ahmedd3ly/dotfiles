@@ -1,5 +1,9 @@
--- C#/.NET via easy-dotnet: Roslyn LSP, bundled netcoredbg, test runner, user-secrets.
--- Loads only for C# buffers or :Dotnet, so nothing .NET runs while editing other files.
+-- █▀▄ █▀█ ▀█▀ █▄░█ █▀▀ ▀█▀
+-- █▄▀ █▄█ ░█░ █░▀█ ██▄ ░█░
+--
+-- Why: C#/.NET through easy-dotnet (Roslyn LSP, netcoredbg, test runner,
+-- user-secrets). Loads only for C# buffers or :Dotnet.
+
 return {
   {
     "GustavEikaas/easy-dotnet.nvim",

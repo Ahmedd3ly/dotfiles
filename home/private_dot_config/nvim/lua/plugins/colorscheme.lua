@@ -1,9 +1,10 @@
--- Tokyo Night over a translucent kitty + Hyprland blur (the HyDE look).
--- Why: the style follows the desktop theme (theme-pick, SUPER+Shift+T):
--- palette.json "nvim_style" = a tokyonight style (moon for Mocha, LazyVim's
--- default). Read once at startup through theme-get; Neovim's own
--- terminal-background detection answers too late (after the colorscheme has
--- loaded). Already-open Neovim instances keep their style until restarted.
+-- █▀▀ █▀█ █░░ █▀█ █▀█ █▀ █▀▀ █░█ █▀▀ █▀▄▀█ █▀▀
+-- █▄▄ █▄█ █▄▄ █▄█ █▀▄ ▄█ █▄▄ █▀█ ██▄ █░▀░█ ██▄
+--
+-- Why: Tokyo Night, transparent over kitty's blur, in the desktop theme's
+-- style: palette.json "nvim_style" (moon, night, storm), read once at start
+-- through theme-get. Open instances keep theirs until restarted.
+
 local function desktop_style()
   local ok, out = pcall(vim.fn.system, { "theme-get", "nvim_style" })
   out = ok and vim.v.shell_error == 0 and vim.trim(out) or ""

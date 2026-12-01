@@ -1,3 +1,5 @@
--- Keymaps are automatically loaded on the VeryLazy event
--- Default keymaps that are always set: https://github.com/LazyVim/LazyVim/blob/main/lua/lazyvim/config/keymaps.lua
--- Add any additional keymaps here
+-- █▄▀ █▀▀ █▄█ █▀▄▀█ ▄▀█ █▀█ █▀
+-- █░█ ██▄ ░█░ █░▀░█ █▀█ █▀▀ ▄█
+--
+-- Why: our keymaps, loaded on VeryLazy. Empty: LazyVim's own are enough
+-- (lazyvim/config/keymaps.lua); per-language keys live in lua/plugins.

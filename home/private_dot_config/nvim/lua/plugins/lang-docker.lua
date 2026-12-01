@@ -1,4 +1,9 @@
--- Compose files must get the compound filetype or docker_compose_language_service never attaches.
+-- █▀▄ █▀█ █▀▀ █▄▀ █▀▀ █▀█
+-- █▄▀ █▄█ █▄▄ █░█ ██▄ █▀▄
+--
+-- Why: Compose files need the compound filetype, or
+-- docker_compose_language_service never attaches.
+
 return {
   {
     "neovim/nvim-lspconfig",

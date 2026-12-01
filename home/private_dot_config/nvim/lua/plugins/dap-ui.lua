@@ -1,5 +1,9 @@
--- Debugger UI trimmed to two panes: variables + call stack on the left,
--- program output below. Watches/REPL stay reachable on demand.
+-- █▀▄ ▄▀█ █▀█ ▄▄ █░█ █
+-- █▄▀ █▀█ █▀▀ ░░ █▄█ █
+--
+-- Why: a two-pane debugger: variables and call stack on the left, program
+-- output below. Watches and the REPL still open on demand.
+
 return {
   {
     "rcarriga/nvim-dap-ui",
