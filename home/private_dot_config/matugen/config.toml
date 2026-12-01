@@ -117,4 +117,4 @@ output_path = "../heroic/themes/matugen.css"
 [templates.spicetify]
 input_path = "./templates/spicetify-color.ini"
 output_path = "../spicetify/Themes/anubis/color.ini"
-# no hook: theme-set runs spicetify apply (+ Spotify restart) on a theme change
+# no hook: wall-set (2a) runs spicetify refresh + spotify-reload when it changed

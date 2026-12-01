@@ -2,21 +2,48 @@
 # █▀ █▀█ █▀█ ▀█▀ █ █▀▀ █▄█   █▀█ █▀▀ █░░ █▀█ ▄▀█ █▀▄
 # ▄█ █▀▀ █▄█ ░█░ █ █▀░ ░█░   █▀▄ ██▄ █▄▄ █▄█ █▀█ █▄▀
 #
-# Why: reload Spotify's UI in place after `spicetify refresh`, so a theme
-# switch recolours it without restarting the app (what `spicetify watch -s`
-# does, without its reload burst on start). Talks to Chromium's DevTools on
-# localhost:9222, which spotify-launcher opens (~/.config/spotify-launcher.conf).
+# Why: recolour the running Spotify after `spicetify refresh`, without a
+# restart or even a page reload: swaps its colors.css and user.css <link>s
+# for fresh copies (new one in, old one out once loaded, so no flash).
+# Spotify keeps its page, playback and scroll position. Falls back to
+# location.reload() if those links aren't there. Talks to Chromium's DevTools
+# on localhost:9222, which spotify-launcher opens (~/.config/spotify-launcher.conf).
 # No Origin header, so Chromium needs no --remote-allow-origins.
-# Usage: spotify-reload    exit 0 = reloaded, 1 = no Spotify on port 9222
+# Usage: spotify-reload    exit 0 = recoloured, 1 = no Spotify on port 9222
 import base64
 import json
 import os
 import socket
+import struct
 import sys
 import urllib.parse
 import urllib.request
 
 PORT = 9222
+
+# Returns how many stylesheets it swapped; 0 = reloaded the page instead.
+RESTYLE = """(() => {
+  let n = 0;
+  for (const old of document.querySelectorAll('link[rel="stylesheet"]')) {
+    const u = new URL(old.href);
+    if (!/\\/(colors|user)\\.css$/.test(u.pathname)) continue;
+    u.searchParams.set('t', Date.now());
+    const neu = old.cloneNode();
+    neu.href = u.href;
+    neu.onload = neu.onerror = () => old.remove();
+    old.after(neu);
+    n++;
+  }
+  if (!n) location.reload();
+  return n;
+})()"""
+
+
+def frame(payload: bytes) -> bytes:
+    """One masked client text frame (RFC 6455)."""
+    n, mask = len(payload), os.urandom(4)
+    size = bytes([0x80 | n]) if n < 126 else bytes([0x80 | 126]) + struct.pack(">H", n)
+    return bytes([0x81]) + size + mask + bytes(b ^ mask[i % 4] for i, b in enumerate(payload))
 
 
 def main() -> int:
@@ -37,11 +64,9 @@ def main() -> int:
                    "Sec-WebSocket-Version: 13\r\n\r\n").encode())
         if b" 101 " not in s.recv(1024).split(b"\r\n", 1)[0]:
             return 1
-        msg = json.dumps({"id": 1, "method": "Runtime.evaluate",
-                          "params": {"expression": "location.reload()"}}).encode()
-        mask = os.urandom(4)  # client frames must be masked (RFC 6455)
-        s.sendall(bytes([0x81, 0x80 | len(msg)]) + mask
-                  + bytes(b ^ mask[i % 4] for i, b in enumerate(msg)))
+        s.sendall(frame(json.dumps({"id": 1, "method": "Runtime.evaluate",
+                                    "params": {"expression": RESTYLE,
+                                               "returnByValue": True}}).encode()))
         s.recv(1024)  # the evaluate result; any answer means it arrived
     return 0
 

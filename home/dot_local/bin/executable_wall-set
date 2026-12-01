@@ -4,7 +4,7 @@
 #
 # Why: the one entry point for changing the wallpaper. Sets it with awww
 # (all outputs), recolours the desktop with matugen, then reloads the apps
-# once (2c), and rebuilds the rofi crops. No daemon, no watcher.
+# once (2c; Spotify 2a), and rebuilds the rofi crops. No daemon, no watcher.
 # matugen gets the current theme (theme-get): its light/dark mode for the
 # accents and its palette.json for the neutrals, so theme-set only has to
 # change the theme and call this.
@@ -25,7 +25,53 @@ awww img "$img" --transition-type grow --transition-pos 0.5,0.5 \
     --transition-duration 1 --transition-fps 60
 
 # 2. Neutrals (theme) + accents (wallpaper): templates in ~/.config/matugen.
+cfg="${XDG_CONFIG_HOME:-$HOME/.config}"
+state="${XDG_STATE_HOME:-$HOME/.local/state}/theme"
+sp_dir="$cfg/spicetify"
+sp_ini="$sp_dir/Themes/anubis/color.ini"
+sp_was=$(cksum < "$sp_ini" 2>/dev/null || true)
 matugen -q image "$img" -m "$mode" --import-json "$palette"
+
+# 2a. Spotify (Spicetify), started here, in the background, as soon as
+# matugen has written its colours, so it recolours with the rest instead of
+# after them. Only when color.ini changed (a theme switch): Spotify's colours
+# are the palette's, so a new wallpaper in the same theme leaves it alone.
+# Theme "anubis" = Catppuccin's user.css + theme.js (symlinks, tracked) with
+# color.ini rendered by matugen into one fixed section, [palette]. First
+# time: config + apply (patches Spotify's files). After that: `spicetify
+# refresh` (rewrites the colours in Spotify's files) and, when Spotify runs,
+# spotify-reload (swaps its stylesheets over the DevTools port that
+# ~/.config/spotify-launcher.conf opens): no restart, no page reload. Only a
+# Spotify started without that port gets restarted: Spicetify's own restart
+# never brings it back here, so pkill + spotify-launcher. flock -o: switches
+# run in order, and the lock fd stays out of a relaunched Spotify. theme.js
+# loads palette/equalizer-*.gif from the theme's assets; spicetify can't copy
+# a symlinked folder, so Mocha's GIFs are copied in once. Needs
+# Themes/catppuccin (RUNBOOK, Apps). Log: $XDG_STATE_HOME/theme/spicetify.log
+sp_ctp="$sp_dir/Themes/catppuccin"
+sp_own="$sp_dir/Themes/anubis"
+if command -v spicetify >/dev/null && [ "$(cksum < "$sp_ini" 2>/dev/null || true)" != "$sp_was" ]; then
+    if [ -d "$sp_ctp" ] && [ -f "$sp_ini" ]; then
+        [ -d "$sp_own/assets/palette" ] || { mkdir -p "$sp_own/assets/palette" && cp -r "$sp_ctp/assets/mocha/." "$sp_own/assets/palette/"; } || true
+        mkdir -p "$state"
+        setsid -f flock -o "$state/spicetify.lock" sh -c '
+            ini_is() { grep -qE "^$1[[:space:]]*=[[:space:]]*$2\$" "$3" 2>/dev/null; }
+            if ini_is current_theme anubis "$1" && ini_is color_scheme palette "$1"; then
+                spicetify -n refresh || exit 1
+            else
+                spicetify config current_theme anubis color_scheme palette && spicetify -n apply || exit 1
+            fi
+            pgrep -x spotify >/dev/null || exit 0
+            spotify-reload && exit 0
+            echo "spotify-reload failed (no DevTools port): restarting Spotify"
+            pkill -x spotify
+            for _ in $(seq 50); do pgrep -x spotify >/dev/null || break; sleep 0.2; done
+            setsid -f spotify-launcher >/dev/null 2>&1' \
+            sh "$sp_dir/config-xpui.ini" > "$state/spicetify.log" 2>&1
+    else
+        notify-send -a theme "Spotify not themed" "needs $sp_ctp (RUNBOOK, Apps) and $sp_ini (matugen)" || true
+    fi
+fi
 
 # 2b. Bar gradient end: the wallpaper's 2nd dominant colour (tone 40), but
 # only when its hue is within $max_hue degrees of the main colour; a far hue
@@ -36,7 +82,6 @@ matugen -q image "$img" -m "$mode" --import-json "$palette"
 # blue -> crimson through (switch_swirl 117, deer 107, boat 100). At 60
 # those fell back too.
 max_hue=125
-cfg="${XDG_CONFIG_HOME:-$HOME/.config}"
 end_css="$cfg/waybar/accents-end.css"
 start=$(sed -n 's/^@define-color wb-acc-start \(#[0-9a-fA-F]\{6\}\).*/\1/p' "$cfg/waybar/accents.css")
 second=$(matugen -q image "$img" -m "$mode" --source-color-index 1 --dry-run -j hex 2>/dev/null \
@@ -77,6 +122,5 @@ pkill -USR2 -x cava   || true   # colours only
 # 3. Rofi crops, and the link rofi-launch checks. Also remember the image
 # per theme, so theme-set brings it back when you return to this theme.
 mkdir -p "$wall" && ln -sfn "$img" "$wall/current"
-state="${XDG_STATE_HOME:-$HOME/.local/state}/theme"
 mkdir -p "$state" && ln -sfn "$img" "$state/$theme.wall"
 wall-cache "$img"

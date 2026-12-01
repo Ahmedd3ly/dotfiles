@@ -54,8 +54,9 @@ and Heroic (heroic/themes/matugen.css, read at Heroic's start; RUNBOOK).
 Apps in the theme's palette colours: Vesktop (Midnight, its variables set in
 quickCss.css from templates/vesktop-quickcss.css), Spotify (Spicetify theme
 "anubis": Catppuccin's layout, color.ini [palette] from
-templates/spicetify-color.ini; theme-set runs spicetify refresh +
-spotify-reload over the DevTools port from spotify-launcher.conf, no restart;
+templates/spicetify-color.ini; wall-set, when color.ini changed, runs
+spicetify refresh + spotify-reload (swaps the stylesheets over the DevTools
+port from spotify-launcher.conf), no restart;
 log ~/.local/state/theme/spicetify.log), Neovim ("nvim_style", a tokyonight style,
 read at startup in plugins/colorscheme.lua). Static Mocha still: GRUB.
 To restyle: edit the template, the palette.json or the app's static CSS,

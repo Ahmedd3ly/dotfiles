@@ -253,13 +253,14 @@ uses), so they match the terminal in every theme:
 - Spotify: Spicetify theme `anubis` (~/.config/spicetify/Themes/anubis,
   tracked): Catppuccin's user.css and theme.js (symlinks, so Catppuccin's
   layout) plus a color.ini matugen renders from the palette into one fixed
-  section, [palette]. A switch runs `spicetify refresh` and `spotify-reload`,
-  which reloads Spotify's UI over Chromium's DevTools port: no restart.
+  section, [palette]. A theme switch (wall-set, right after matugen) runs
+  `spicetify refresh` and `spotify-reload`, which swaps Spotify's colour
+  stylesheets over Chromium's DevTools port: no restart, no page reload.
   ~/.config/spotify-launcher.conf (tracked) opens that port
   (--remote-debugging-port=9222, localhost only; any local process can then
   drive Spotify, fine on a single-user machine). A Spotify started without
   it is restarted once instead (Spicetify's own restart leaves it closed
-  with spotify-launcher, so theme-set does it).
+  with spotify-launcher, so wall-set does it).
 - Discord: Midnight (refact0r/midnight-discord, MIT), which is recoloured
   through CSS variables; matugen fills them in quickCss.css.
 The one-time setup below is still manual.
