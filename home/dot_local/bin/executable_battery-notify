@@ -38,7 +38,9 @@ if (( level == 20 )); then
     body="Plug in soon."
 else
     args=(-u critical -i battery-caution)
-    body="Plug in now: the system suspends or hibernates at 2%."
+    # UPower: PercentageAction=2, CriticalPowerAction=Auto. Auto tries
+    # HybridSleep, then Hibernate (both "na" here: zram only), then PowerOff.
+    body="Plug in now: the laptop shuts down at 2%."
 fi
 
 replace=()
