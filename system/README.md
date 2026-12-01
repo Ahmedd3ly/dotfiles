@@ -15,7 +15,7 @@ system/apply --host z16          # name the overlay yourself (--host generic: co
 - `apply` never runs a follow-up command; it prints the ones the installed files need, once, at the end.
   It keeps the first original as `<file>.anubis-bak`, so undo is `sudo mv <file>.anubis-bak <file>`.
 - `common/units` and `hosts/<name>/units` list unit states (`enable`, `mask`), which are symlinks in /etc: checked, never changed.
-- Exit status: 0 nothing differs, 1 something differs (dry run), 2 usage error.
+- Exit status: 0 nothing differs, 1 something differs or is unreadable (dry run), 2 usage error.
 
 ## Files
 

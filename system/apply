@@ -7,7 +7,7 @@
 # and a "y" per file; follow-up commands are printed, never run.
 # Usage: system/apply [--host <name>] [--dry-run|--install]
 #   --host     add system/hosts/<name> on top of common; default: chezmoi's .hardware
-#   --dry-run  (default) show diff -u live -> repo for every file; exit 1 if any differ
+#   --dry-run  (default) show diff -u live -> repo for each file that differs; exit 1 if any
 #   --install  same, then ask y/N per differing file; installs with sudo install -D
 # Repo files may start with "#:" lines (documentation); they are stripped, and
 # @USER@ is replaced with $USER, before comparing or installing.
