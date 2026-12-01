@@ -1,4 +1,7 @@
-# Build/runtime artefacts that must never be committed
+# █▀▀ █ ▀█▀ █ █▀▀ █▄░█ █▀█ █▀█ █▀▀
+# █▄█ █ ░█░ █ █▄█ █░▀█ █▄█ █▀▄ ██▄
+#
+# Why: build and runtime artefacts (Python, Node, .NET) that must never be committed.
 __pycache__/
 *.pyc
 node_modules/

@@ -1,4 +1,6 @@
-# ── lint ──────────────────────────────────────────────────────────────────────
+# █░░ █ █▄░█ ▀█▀
+# █▄▄ █ █░▀█ ░█░
+#
 # Why: run scripts/lint on every push and pull request, in an Arch container,
 # so CI checks with the same shellcheck, luac (Lua 5.5) and chezmoi as the machine.
 name: lint

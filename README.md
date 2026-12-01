@@ -50,10 +50,10 @@
 
 | | |
 |---|---|
-| 🎨 **Wallpaper-driven theme** | SUPER+Shift+T picks a theme (Catppuccin Mocha; room for more dark themes) for the neutrals; matugen derives the accents from that theme's wallpapers, so text is always readable. |
+| 🎨 **Wallpaper-driven theme** | SUPER+Shift+T picks a theme (Catppuccin Mocha, Tokyo Night or Nordic Blue) for the neutrals; matugen derives the accents from that theme's wallpapers, so text is always readable. |
 | 🪟 **Polished, not heavy** | Blur, animations, fades to black on logout/reboot, a themed GRUB. All of it is cheap config. |
 | 🤖 **AI, my way** | `SUPER+Shift+Return` opens an agent. Crashes offer a one-click diagnosis. Swapping the engine is one line. |
-| 🔋 **Laptop-aware** | Idle power on battery cut from 36.8 W to 17.5 W. The NVIDIA GPU is unplugged from the bus on battery. Game mode on one key. |
+| 🔋 **Laptop-aware** | Idle power on battery cut from 36.8 W to 17.5 W. The NVIDIA GPU is unplugged from the bus on battery boots. Game mode in one click on the bar. |
 | 🛟 **Safe to break** | Btrfs snapshots bootable from GRUB, `/etc` in etckeeper, every dotfile change previewed with `chezmoi diff`. |
 | 📜 **Every line explained** | Each file starts with a banner and a `Why:` line. One concern per file. Nothing in `$HOME`'s root. |
 
@@ -66,7 +66,7 @@
 | 3. GRUB theme, autologin, AI agent, app themes | [**RUNBOOK.md**](docs/RUNBOOK.md) |
 
 > Made for one laptop (MSI Creator Z16, Intel + NVIDIA) and one monitor (Samsung G5).
-> Borrow freely, but expect to adapt `monitors.lua` and the GPU setup.
+> Borrow freely, but expect to adapt the monitor template (`home/.chezmoitemplates/hypr/monitors-z16.lua`) and the GPU setup.
 
 <details>
 <summary><b>⌨️ The keys I use most</b></summary>
@@ -90,7 +90,7 @@
 Hyprland (Lua config) · uwsm · hyprlock · hypridle · hyprsunset · waybar · rofi · mako ·
 awww · matugen · kitty · zsh · starship · fastfetch · Thunar · Firefox · chezmoi ·
 etckeeper · Timeshift · Claude Code (behind an engine-neutral `ai` wrapper).
-Every package and why it's here: [`packages/`](packages/README.md), one list per profile part (base, desktop, dev, gaming, GPU, laptop).
+Every package and why it's here: [`packages/`](packages/README.md), one list per profile part (base, core, desktop, CPU, GPU, laptop, dev, gaming, Odoo work).
 
 </details>
 
@@ -103,7 +103,8 @@ contrast-safe theming, measured power tuning, cheap recovery.
 
 **Not yet:**
 - Hardware-specific: monitor modes, the hybrid GPU and the power tweaks assume this laptop.
-- HDR is forced off on the NVIDIA-wired monitor (it went pink); the root cause isn't isolated.
+- HDR is forced off on the NVIDIA-wired monitor: the driver sent HDR metadata while
+  Hyprland rendered SDR, and the screen went pink.
 - Battery stops improving at package C-state PC3; cause not found.
 - Hyprland's Lua API is young, so updates get a `hyprctl configerrors` check.
 - Snapshots live on the same disk, and wallpapers aren't in the repo.
@@ -123,7 +124,7 @@ contrast-safe theming, measured power tuning, cheap recovery.
 - [ ] Rebuild test in a VM, then fix whatever the docs got wrong
 - [ ] Bootstrap script for the dotfiles steps, with a dry run
 - [ ] Off-machine backups
-- [ ] CI: shellcheck, Lua lint, JSON lint
+- [x] CI: shellcheck, Lua and JSON lint on every push (`scripts/lint`)
 - [ ] Real screenshots and GIFs in place of the placeholders above
 
 </details>
