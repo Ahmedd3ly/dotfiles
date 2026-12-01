@@ -39,7 +39,7 @@ def thumb(path: Path) -> Path:
         im = Image.open(path)
         im.seek(0)
         im = ImageOps.fit(im.convert("RGB"), (400, 400), Image.LANCZOS)
-        tmp = out.with_suffix(".tmp.png")
+        tmp = out.with_name(f"{out.stem}.{os.getpid()}.tmp.png")  # per process: runs can overlap
         im.save(tmp, compress_level=1)
         tmp.replace(out)
     return out
@@ -84,7 +84,7 @@ img = img.convert("RGB")
 
 
 def save(im: Image.Image, name: str) -> None:
-    tmp = cache / f".{name}.tmp.png"
+    tmp = cache / f".{name}.{os.getpid()}.tmp.png"  # per process: runs can overlap
     im.save(tmp, compress_level=1)             # fast; optimize=True cost ~4 s per wallpaper
     tmp.replace(cache / name)                 # atomic: rofi never reads half a file
 
