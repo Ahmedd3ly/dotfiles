@@ -1,11 +1,9 @@
 // █░█░█ ▄▀█ █░░ █░░ █▀█ █ █▀▀ █▄▀
 // ▀▄▀▄▀ █▀█ █▄▄ █▄▄ █▀▀ █ █▄▄ █░█
 //
-// Why: HyDE's wallpaper selector look (selector.rasi): one row of square
-// thumbnails with the name underneath. wall-pick sets the column count and
-// window width for the focused monitor with -theme-str; colours come from
-// theme.rasi (the highlight follows the wallpaper: accents.rasi).
-// Thumbnails: ~/.cache/wall/thumbs (wall-cache --menu).
+// Why: HyDE's wallpaper selector look (selector.rasi): one row of square thumbnails,
+// name underneath. wall-pick and theme-pick (SUPER+Shift+W, T) set the columns and
+// width per monitor with -theme-str; wall-cache makes the thumbnails.
 
 configuration {
     show-icons:                  true;

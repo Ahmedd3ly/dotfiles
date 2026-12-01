@@ -1,12 +1,10 @@
 // █▀▀ ▄▀█ █▀▄▀█ █▀▀ █▀
 // █▄█ █▀█ █░▀░█ ██▄ ▄█
 //
-// Why: the game picker (SUPER+Shift+G, ~/.local/bin/gamelauncher). HyDE's
-// steam_deck.rasi rebuilt: one row of portrait covers, title underneath,
-// accent highlight from theme.rasi (follows the wallpaper). Window size,
-// frame image, padding and cover size are set per monitor by gamelauncher
-// with -theme-str; the values here are the frameless fallback.
-// Keys: arrows or h/l, Enter to launch, Esc or q to close; typing filters.
+// Why: the game picker (SUPER+Shift+G): HyDE's steam_deck.rasi rebuilt as one row of
+// portrait covers, title underneath. gamelauncher sets window, frame, padding and
+// cover size per monitor with -theme-str; the values here are the frameless fallback.
+// Keys: arrows or h/l, Enter launches, Esc or q closes; other letters filter.
 
 configuration {
     show-icons:                  true;

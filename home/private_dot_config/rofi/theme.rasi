@@ -1,15 +1,10 @@
-// █▀█ █▀█ █▀▀ █
-// █▀▄ █▄█ █▀░ █
+// ▀█▀ █░█ █▀▀ █▀▄▀█ █▀▀
+// ░█░ █▀█ ██▄ █░▀░█ ██▄
 //
-// Why: the global look every rofi layout imports (styles/*.rasi, clipboard.rasi, menu.rasi):
-// colours from HyDE's "Catppuccin Mocha" rofi.theme, plus the window border
-// and rounding HyDE injected at launch (border = Hyprland border_size,
-// window radius = rounding x 3, row radius = rounding x 2). A layout that
-// sets its own radius still wins, because it is read after this file.
-// COLOURS: both from matugen. palette.rasi = the current theme's neutrals
-// (main-bg, main-fg, placeholder-fg, tile-bg; theme-pick, SUPER+Shift+T);
-// accents.rasi = main-br, select-bg, select-fg from the wallpaper, imported
-// at the end so it overrides.
+// Why: the shared look every rofi layout imports: the border and rounding HyDE set
+// at launch (border = Hyprland border_size, window radius = rounding x 3, rows x 2).
+// A layout's own radius wins: it is read after this file.
+// Colours, both matugen: palette.rasi (the theme's neutrals), accents.rasi (wallpaper).
 
 @import "~/.config/rofi/palette.rasi"
 

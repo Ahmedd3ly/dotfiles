@@ -1,13 +1,10 @@
 // █▀▄▀█ █▀▀ █▄░█ █░█
 // █░▀░█ ██▄ █░▀█ █▄█
 //
-// Why: the layout for long-row dmenu menus (keyhint, anim-pick), which pass
-// it with -theme. Short-row menus use the default, clipboard.rasi.
+// Why: the layout for long-row dmenu menus (keyhint, anim-pick), passed with -theme.
+// HyDE's clipboard.rasi with style_10's full-width wallpaper banner instead of the
+// blur strip + thumbnail; 28em wide, so keyhint's longer rows end in "…".
 // Ported from HyDE (GPL-3.0): https://github.com/HyDE-Project/HyDE/tree/master/Configs/.local/share/hyde/rofi/themes/clipboard.rasi
-// Changes: wallpaper crops from ~/.cache/wall (wall-cache), look from
-// theme.rasi, the full-width wallpaper banner from HyDE's style_10 instead of
-// the blur strip + thumbnail, and 33em wide so keyhint's longest row
-// (~66 chars) fits; anything longer is cut with … on purpose.
 /**
  * ROFI Layout 
  *

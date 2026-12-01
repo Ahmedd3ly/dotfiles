@@ -1,11 +1,9 @@
 // █▀█ █▀█ █░█░█ █▀▀ █▀█
 // █▀▀ █▄█ ▀▄▀▄▀ ██▄ █▀▄
 //
-// Why: wlogout's look (a row of big tiles) without wlogout: one row of five
-// tiles, Nerd Font glyph over the label. Rows come from powermenu as Pango
-// markup with a newline in each, hence -sep '|' and -eh 4 there.
-// Colours, border and rounding come from theme.rasi; the accent fill of the
-// selected tile follows the wallpaper (accents.rasi).
+// Why: wlogout's look (big tiles) without wlogout: one row of five tiles, Nerd Font
+// glyph over the label. powermenu sends Pango rows with a newline in each, hence
+// -sep '|' and -eh 4 there. Colours, border and rounding: theme.rasi.
 
 configuration {
     show-icons:                  false;
