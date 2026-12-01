@@ -63,3 +63,4 @@ Why: records <the decision in one line>.
 | [0014](0014-gpl-3-or-later.md) | GPL-3.0-or-later for the whole repo, with two exceptions | accepted, 2026-11-29 |
 | [0015](0015-three-dark-themes.md) | Three dark themes; the bar and lock screen stay Mocha | accepted, 2026-11-29 |
 | [0016](0016-spotify-discord-follow-palette.md) | Spotify and Discord take the theme's palette | accepted, 2026-12-01 |
+| [0018](0018-f9-f11-volume.md) | F9, F10, F11 stay volume keys | accepted, 2026-11-29 |
