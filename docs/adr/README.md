@@ -67,3 +67,4 @@ Why: records <the decision in one line>.
 | [0019](0019-super-r-reload-shift-r-record.md) | SUPER+R reloads Hyprland, SUPER+Shift+R records | accepted, 2026-11-30 |
 | [0020](0020-rofi-layouts-9-2-3.md) | Three rofi layouts: 9 (launcher), 2 (windows), 3 (files) | accepted, 2026-11-29 |
 | [0021](0021-odoo-dotnet-neovim.md) | The Odoo and .NET Neovim setup is in the repo; Odoo lives in `~/Projects/odoo` | accepted, 2026-11-29 |
+| [0022](0022-dotnet-kept.md) | .NET stays, and its environment lines with it | accepted, as built |
