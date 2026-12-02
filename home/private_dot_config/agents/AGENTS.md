@@ -15,6 +15,7 @@ wired to the RTX 4070.
 Ahmed is a software engineer (.NET, Python, Odoo): explain the why, skip basics.
 
 ## Safety (always)
+
 - Never run with permissions skipped. Propose system changes in plan mode first.
 - Before changing anything outside a project folder: `sudo timeshift --create
   --comments "<what>"`, and say so.
@@ -23,7 +24,8 @@ Ahmed is a software engineer (.NET, Python, Odoo): explain the why, skip basics.
 - Never read or upload core files, keys, tokens, ~/.ssh, or ~/.config/claude.
 
 ## Where things live
-- Dotfiles: chezmoi, source `~/.local/share/chezmoi` (github.com/Ahmedd3ly/dotfiles).
+
+- Dotfiles: chezmoi, source `~/.local/share/chezmoi` (github.com/ahmeddkhatib/dotfiles).
   Edit the **source**, then `chezmoi diff` and `chezmoi apply`; never edit the
   deployed copy. /etc is tracked by etckeeper (local): commit after changes.
 - Generated colour files (matugen outputs: accents.*, colors.*) are never
@@ -33,6 +35,7 @@ Ahmed is a software engineer (.NET, Python, Odoo): explain the why, skip basics.
 - Manual system steps (GRUB theme, autologin, watchdogs...) are in docs/RUNBOOK.md.
 
 ## Conventions
+
 - Hyprland config is Lua only (`hl.*` API), never hyprlang. Check every key and
   dispatcher against `/usr/share/hypr/stubs/hl.meta.lua`; never invent one.
   Verify with `hyprctl reload && hyprctl configerrors`.
@@ -48,5 +51,6 @@ Ahmed is a software engineer (.NET, Python, Odoo): explain the why, skip basics.
 - One change at a time, each with a verification command and expected output.
 
 ## Style
+
 Direct and concise. Recommendation first, then trade-offs. Say what you have
 not verified. If you got something wrong earlier, say so plainly.
