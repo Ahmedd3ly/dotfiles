@@ -34,9 +34,10 @@ each says so in its Why line):
   home/private_dot_config/waybar/style.css
 
 Not in this repository, fetched during setup from their own sources and under
-their own licences (docs/RUNBOOK.md): the Catppuccin GRUB and Spicetify themes,
-Midnight for Discord (imported by URL at runtime), HyDE's game-launcher frame
-image, and the Tokyo Night and Nordic Blue wallpapers (HyDE's hyde-themes).
+their own licences (docs/RUNBOOK.md, install/ARCH_INSTALL.md): the Catppuccin
+GRUB and Spicetify themes, Midnight for Discord (imported by URL at runtime),
+HyDE's game-launcher frame image, and the Catppuccin Mocha, Tokyo Night and
+Nordic Blue wallpapers (HyDE's hyde-themes).
 
 socratic-tutor skill: home/private_dot_config/agents/skills/socratic-tutor/
   MIT licence, Copyright Jane Street; see LICENSE.md in that folder. It keeps
