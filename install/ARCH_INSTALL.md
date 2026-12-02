@@ -2,45 +2,64 @@
 █ █▄░█ █▀ ▀█▀ ▄▀█ █░░ █░░
 █ █░▀█ ▄█ ░█░ █▀█ █▄▄ █▄▄
 
-Why: rebuild this machine (or another profile) from a blank disk, in order. The
+Why: rebuild a machine from a blank disk to the Anubis desktop, in order. The
 live-ISO and chroot steps can't live in chezmoi, so they are written down here.
 -->
-# Anubis: Arch Install Runbook
+# Anubis: install from a blank disk
 
-*MSI Creator Z16 · UEFI · Btrfs + zram + Timeshift + Hyprland · Windows removed*
+**From a blank disk to the Anubis desktop in seven phases**, each ending with
+a check. Phases 0 to 4 make a bootable Arch with Btrfs subvolumes; 5 to 7 pick
+the machine's profile, then install its packages, its `/etc` layer and the
+dotfiles. What comes after (GRUB theme, apps, AI agent) is the fresh-machine
+checklist in [docs/RUNBOOK.md](../docs/RUNBOOK.md); how it all fits is in
+[docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md).
 
-From a blank disk to a booting Arch system with snapshots, then the dotfiles on top.
-What comes after (GRUB theme, autologin, watchdogs, AI agent, app themes) is in
-[RUNBOOK.md](../docs/RUNBOOK.md); the showcase is in [README.md](../README.md).
+> **Not rehearsed end to end.** This order (profile, packages, `system/apply`,
+> dotfiles) has not been run from a blank disk yet
+> ([ADR 0024](../docs/adr/0024-vm-rehearsal-later.md)). The per-profile `chezmoi init`
+> lines were rehearsed in a scratch config. Read each check, and fix this page
+> when reality differs.
+
+The worked example is the author's MSI Creator Z16 (UEFI, Intel + NVIDIA).
+Change these for your machine:
+
+| value | here | where it is used |
+|---|---|---|
+| disk | `/dev/nvme0n1` | Phase 2 (`DISK=`) |
+| games partition | 500 GB ext4 at `/games` | Phase 2 (drop the third partition if you don't want one) |
+| CPU vendor | `intel` | Phase 3 (`CPU=`), then asked by `chezmoi init` |
+| time zone, locales, host name | `Africa/Cairo`, en_US + ar_EG, `Anubis` | Phase 4 |
+| user | `ahmedkhatib` | Phase 4 (`useradd`), Phase 7 (`chown`) |
 
 ## Decisions
 
-- **Wipe the whole disk.** Windows is gone, so nothing is shared. Back up anything you need first (including MSI's recovery partition if you care about it).
-- **Three partitions:** a 1 GiB ESP mounted at `/efi`, the Btrfs root (whatever is left), and a 500 GB ext4 partition for games at /games, outside the snapshots.
-- **`/boot` lives inside `@`, not on the ESP.** In your notes the ESP was `/boot`, so kernels sat outside the snapshots. A Timeshift rollback would then pair old system files with a newer kernel and mismatched modules. With `/boot` inside `@`, kernel and initramfs roll back with the system.
-- **Subvolumes:** `@` (/), `@home`, `@log`, `@cache` (/var/cache, includes the pacman cache), `@docker` (/var/lib/docker), `@libvirt` (VM images, no copy-on-write). Only `@` (and `@home` if you enable it) is snapshotted, so rollbacks don't erase logs or balloon with Docker layers and VM disks.
-- **No `@snapshots`.** Timeshift's Btrfs mode keeps its own snapshots on the top-level volume.
-- **Timeshift, not Snapper.** You planned it, and restoring from a GRUB snapshot entry is simple. Snapper's pacman hooks are nicer, but its rollback on a flat layout is fiddly. I dropped `timeshift-autosnap` (AUR, poorly maintained) for `sysupdate` (the bar's update panel), which snapshots first when a reboot-level package is in the batch.
-- **zram only**, no swap partition, so no hibernation.
-- **One kernel (`linux`)**, no LTS. Snapshots are your fallback.
-- **No display manager.** Log in at the tty; `uwsm` starts Hyprland.
-- **No disk encryption.** If you want LUKS on a laptop, decide before Phase 2, because it changes the initramfs hooks and GRUB cmdline.
+- **Wipe the whole disk.** Nothing is shared with another OS. Back up first.
+- **Three partitions:** a 1 GiB ESP at `/efi`, the Btrfs root, and an ext4 `/games` outside the snapshots (Proton prefixes gain nothing from copy-on-write).
+- **`/boot` lives inside `@`**, not on the ESP, so a Timeshift rollback brings back the kernel that matches its modules.
+- **Subvolumes:** `@` (/), `@home`, `@log`, `@cache` (/var/cache, includes pacman's cache), `@docker`, `@libvirt` (VM images, no copy-on-write). Only `@` is snapshotted, so rollbacks don't erase logs or grow with Docker layers and VM disks. No `@snapshots`: Timeshift's Btrfs mode keeps its own.
+- **Timeshift, not Snapper:** restoring from a GRUB snapshot entry is simple, and Snapper's rollback on a flat layout is fiddly. `sysupdate` snapshots before risky upgrades ([ADR 0028](../docs/adr/0028-one-upgrade-path.md)).
+- **zram only**, no swap partition, so no hibernation. **One kernel** (`linux`); snapshots are the fallback.
+- **No display manager:** tty1 logs in by itself and the lock screen is the login ([ADR 0004](../docs/adr/0004-no-display-manager.md)).
+- **No disk encryption.** If you want LUKS, decide before Phase 2: it changes the initramfs hooks and the kernel line.
 
 ## Phase 0: Pre-flight
 
-- Back up what you need. Everything on `nvme0n1` is destroyed.
-- Secure Boot off in the firmware for the install (the ISO and the new GRUB aren't signed by your keys yet). It is turned back on afterwards with your own keys: RUNBOOK.md, "Secure Boot".
-- The dotfiles repo ([github.com/Ahmedd3ly/dotfiles](https://github.com/Ahmedd3ly/dotfiles)) is fetched in Phase 5; it holds the package lists (`packages/`).
+- Back up what you need: everything on the disk is destroyed in Phase 2.
+- Secure Boot **off** in the firmware for the install (the ISO and the new GRUB
+  aren't signed by your keys). It goes back on afterwards with your own keys:
+  [docs/SECURE-BOOT.md](../docs/SECURE-BOOT.md).
+- The repo ([github.com/Ahmedd3ly/dotfiles](https://github.com/Ahmedd3ly/dotfiles))
+  is fetched in Phase 3 (package lists only) and cloned in Phase 5.
 
 ## Phase 1: Live ISO (network and clock)
 
-```
+```sh
 cat /sys/firmware/efi/fw_platform_size
 ```
 
-Expect `64`.
+Check: `64` (a 64-bit UEFI boot).
 
-```
+```sh
 iwctl device list
 iwctl station wlan0 scan
 iwctl station wlan0 get-networks
@@ -49,18 +68,18 @@ ping -c 5 archlinux.org
 timedatectl set-ntp true
 ```
 
-`connect` prompts for the passphrase. `loadkeys us` is already the default.
+`connect` prompts for the passphrase. Check: `ping` gets replies.
 
 ## Phase 2: Partition, format, subvolumes
 
-```
+```sh
 DISK=/dev/nvme0n1
 lsblk -f $DISK
 ```
 
-Confirm this is the right disk, then:
+Check: this is the right disk. **No undo from here:** the next block destroys it.
 
-```
+```sh
 sgdisk --zap-all $DISK
 sgdisk -n1:0:+1G -t1:ef00 -c1:ESP $DISK
 sgdisk -n2:0:-500G -t2:8300 -c2:archroot $DISK
@@ -73,7 +92,7 @@ mkfs.ext4 -L games -m 0 ${DISK}p3
 
 Create the subvolumes:
 
-```
+```sh
 mount ${DISK}p2 /mnt
 for sv in @ @home @log @cache @docker @libvirt; do btrfs subvolume create /mnt/$sv; done
 umount /mnt
@@ -81,7 +100,7 @@ umount /mnt
 
 Mount everything, with the same options on every subvolume:
 
-```
+```sh
 o=noatime,compress=zstd:1
 mount -o $o,subvol=@ ${DISK}p2 /mnt
 mkdir -p /mnt/efi /mnt/home /mnt/games /mnt/var/log /mnt/var/cache /mnt/var/lib/docker /mnt/var/lib/libvirt/images
@@ -96,11 +115,15 @@ chattr +C /mnt/var/lib/libvirt/images
 findmnt -R /mnt
 ```
 
-`chattr +C` makes future VM disk images no-CoW. It only works while the directory is empty.
+Check: `findmnt` shows six Btrfs mounts, `/efi` and `/games`. `chattr +C` makes
+future VM images no-CoW; it only works while the directory is empty.
 
 ## Phase 3: Install the base, generate fstab
 
-```
+The pacstrap set is `packages/base.lst` plus the CPU's microcode list, read
+from the repo so it is defined in one place:
+
+```sh
 R=https://raw.githubusercontent.com/Ahmedd3ly/dotfiles/main/packages
 CPU=intel   # amd on an AMD CPU
 curl -fsSL $R/base.lst $R/hw/cpu-$CPU.lst | awk '!/^[[:space:]]*#/ && NF {print $1}' > /root/pacstrap.lst
@@ -111,17 +134,22 @@ sed -i -e 's/subvolid=[0-9]*,//' -e 's/fmask=0022,dmask=0022/fmask=0077,dmask=00
 cat /mnt/etc/fstab
 ```
 
-Check: no `subvolid=` left, six Btrfs lines with identical options, and `/efi` as vfat, and /games as ext4. `linux-headers` is left out; add it only if you ever use DKMS. The pacstrap set is `packages/base.lst` + `hw/cpu-<vendor>.lst` (sudo comes with base-devel). GPU drivers, sof-firmware and man pages come in Phase 5 from the profile's lists.
+Check: no `subvolid=` left, six Btrfs lines with identical options, `/efi` as
+vfat and `/games` as ext4. GPU drivers, firmware extras and man pages come in
+Phase 5 from the profile's lists. `linux-headers` is left out (only DKMS needs it).
 
 ## Phase 4: Configure inside the chroot
 
-```
+Only what the first boot needs. Everything else in `/etc` comes from the repo
+in Phase 6 (`system/apply`), so it is written in one place.
+
+```sh
 arch-chroot /mnt
 ```
 
 Time, locale, identity:
 
-```
+```sh
 ln -sf /usr/share/zoneinfo/Africa/Cairo /etc/localtime
 hwclock --systohc
 sed -i -e 's/^#en_US.UTF-8/en_US.UTF-8/' -e 's/^#ar_EG.UTF-8/ar_EG.UTF-8/' /etc/locale.gen
@@ -129,28 +157,26 @@ locale-gen
 echo 'LANG=en_US.UTF-8' > /etc/locale.conf
 echo 'KEYMAP=us' > /etc/vconsole.conf
 echo 'Anubis' > /etc/hostname
-echo 'EDITOR=nvim' >> /etc/environment
-echo 'VISUAL=nvim' >> /etc/environment
 ```
 
-Pacman (color, parallel downloads, multilib for Steam) and mirrors:
+Check: `locale-gen` prints both locales. (`/etc/locale.gen` is also tracked in
+`system/common`; Phase 6 shows any difference.)
 
-```
+pacman: colour, parallel downloads, and `[multilib]` (Steam's 32-bit
+libraries), needed before Phase 5 installs the lists. The tracked
+`system/common/etc/pacman.conf` replaces the file in Phase 6.
+
+```sh
 sed -i -e 's/^#Color/Color/' -e 's/^#ParallelDownloads.*/ParallelDownloads = 10/' /etc/pacman.conf
 sed -i '/^#[[]multilib[]]/,+1 s/^#//' /etc/pacman.conf
-cat > /etc/xdg/reflector/reflector.conf <<'EOF'
---save /etc/pacman.d/mirrorlist
---protocol https
---latest 20
---sort rate
-EOF
-reflector @/etc/xdg/reflector/reflector.conf
 pacman -Syu
 ```
 
-Users and sudo:
+Check: `pacman -Syu` lists `multilib` among the synchronised databases.
 
-```
+Users and sudo (the sudoers file stays local: `system/README.md`):
+
+```sh
 passwd
 useradd -m -G wheel -s /bin/zsh ahmedkhatib
 passwd ahmedkhatib
@@ -159,178 +185,194 @@ chmod 440 /etc/sudoers.d/10-wheel
 visudo -c
 ```
 
-Initramfs. First compare with the stock hooks (`grep ^HOOKS /etc/mkinitcpio.conf`). The drop-in below keeps them, removes `fsck`, and appends the snapshot overlay hook. If your stock line differs, mirror it.
+Check: `visudo -c` says every file is `parsed OK`.
 
-```
-mkdir -p /etc/mkinitcpio.conf.d
-cat > /etc/mkinitcpio.conf.d/10-custom.conf <<'EOF'
-MODULES=(i915)
-HOOKS=(base udev autodetect microcode modconf kms keyboard keymap consolefont block filesystems grub-btrfs-overlayfs)
-EOF
-mkinitcpio -P
-```
+Bootloader. The initramfs pacstrap built with the stock hooks boots as is; the
+Anubis hooks and kernel line come in Phase 6.
 
-Bootloader:
-
-```
+```sh
 grub-install --target=x86_64-efi --efi-directory=/efi --bootloader-id=GRUB --modules="tpm" --disable-shim-lock --recheck
 grub-install --target=x86_64-efi --efi-directory=/efi --removable --modules="tpm" --disable-shim-lock
-sed -i 's/^GRUB_CMDLINE_LINUX_DEFAULT=.*/GRUB_CMDLINE_LINUX_DEFAULT="loglevel=3 zswap.enabled=0 nvidia_drm.modeset=1 nvidia_drm.fbdev=1"/' /etc/default/grub
 grub-mkconfig -o /boot/grub/grub.cfg
 grep -m1 rootflags /boot/grub/grub.cfg
 efibootmgr -v
 ls /efi/EFI/GRUB /efi/EFI/BOOT
 ```
 
-Before you reboot, check all three: the `grep` shows `rootflags=subvol=@`, `efibootmgr -v` lists a `GRUB` entry, and both `grubx64.efi` (in `/efi/EFI/GRUB`) and `BOOTX64.EFI` (in `/efi/EFI/BOOT`) exist.
+Check all three before rebooting: the `grep` shows `rootflags=subvol=@`,
+`efibootmgr -v` lists a `GRUB` entry, and both `grubx64.efi` (in
+`/efi/EFI/GRUB`) and `BOOTX64.EFI` (in `/efi/EFI/BOOT`) exist.
 
-`--modules="tpm" --disable-shim-lock` build GRUB for Secure Boot with your own keys (no shim); with Secure Boot off they change nothing. GRUB is installed twice on purpose. Some firmware, this MSI included, silently drops the boot entry that the first command creates, and the machine then goes straight to firmware setup. The `--removable` copy sits at the fallback path every UEFI firmware checks on its own, so boot works either way. Afterwards the firmware may list both a `GRUB` entry and a `UEFI OS` entry. Both start the same GRUB, so leave them alone.
-
-zram and VM tuning (the generator creates the device at boot; nothing to start):
-
-```
-mkdir -p /etc/systemd/zram-generator.conf.d
-cat > /etc/systemd/zram-generator.conf.d/zram.conf <<'EOF'
-[zram0]
-zram-size = ram / 2
-compression-algorithm = zstd
-swap-priority = 100
-EOF
-cat > /etc/sysctl.d/99-zram.conf <<'EOF'
-vm.swappiness = 180
-vm.watermark_boost_factor = 0
-vm.watermark_scale_factor = 125
-vm.page-cluster = 0
-EOF
-```
+Why twice: some firmware, the Z16's included, silently drops the boot entry
+the first command creates and goes straight to setup. The `--removable` copy
+sits at the fallback path every UEFI firmware checks, so boot works either way.
+`--modules="tpm" --disable-shim-lock` build GRUB for Secure Boot with your own
+keys and no shim; with Secure Boot off they change nothing.
 
 Services:
 
-```
+```sh
 systemctl enable NetworkManager systemd-timesyncd reflector.timer cronie 'btrfs-scrub@-.timer'
 ```
 
-Finish:
+Check: each prints a `Created symlink` line.
 
-```
+```sh
 exit
 umount -R /mnt
 reboot
 ```
 
-Pull the USB, boot Arch from GRUB, and log in as `ahmedkhatib`.
+Pull the USB, boot Arch from GRUB, and log in as your user on tty1.
 
-## Phase 5: First boot
+## Phase 5: Profile and packages
 
-```
+Network, and a stale firmware entry if any:
+
+```sh
 nmcli --ask device wifi connect 'Network Name'
 ping -c 5 archlinux.org
 efibootmgr
 ```
 
-If `efibootmgr` still lists a stale "Windows Boot Manager", remove it with `sudo efibootmgr -b 0000 -B` (use the number shown).
+If `efibootmgr` lists an old "Windows Boot Manager", remove it:
+`sudo efibootmgr -b <number> -B`.
 
-Paru (the binary package avoids pulling in a Rust toolchain):
+paru, the AUR helper (the binary package avoids a Rust toolchain):
 
-```
-touch ~/.zshrc
+```sh
+touch ~/.zshrc            # stops zsh's first-run wizard; removed in Phase 7
 git clone https://aur.archlinux.org/paru-bin.git
 cd paru-bin && makepkg -si && cd .. && rm -rf paru-bin
 ```
 
-Fetch the dotfiles (clone only; nothing is applied until Phase 7). `chezmoi init` asks
-the host profile (hardware overlay, GPU, CPU, laptop, dev, gaming, Odoo); CPU and
-laptop default to what it detects. The answers pick the package lists
-(packages/README.md), so install after init:
+Check: `paru --version` prints a version.
 
-```
+**The profile.** `chezmoi init` clones the repo and asks once:
+hardware overlay (`generic`, or `z16` on the MSI Creator Z16), GPU, CPU,
+laptop, and the optional groups (dev, gaming, Odoo). CPU and laptop default to
+what it detects. Nothing in `$HOME` changes yet. What each answer adds:
+[packages/README.md](../packages/README.md),
+[ADR 0012](../docs/adr/0012-optional-groups.md).
+
+```sh
 sudo pacman -S --needed chezmoi
 chezmoi init https://github.com/Ahmedd3ly/dotfiles.git
-~/.local/share/chezmoi/packages/lists     # which lists this profile gets
+chezmoi execute-template '{{ .hardware }} {{ .gpu }} {{ .cpu }} laptop={{ .laptop }} dev={{ .dev }} gaming={{ .gaming }} odoo={{ .work_odoo }}'
+```
+
+Check: the answers are what you meant. Change them with `chezmoi init --prompt`
+(a plain re-init keeps the old answers).
+
+The same without questions, per profile (each line rehearsed with
+`--promptDefaults`; dev and gaming default to yes, Odoo to no; the package
+count is the number of list lines):
+
+```sh
+# MSI Creator Z16, 121 packages (z16, hybrid-intel-nvidia, intel, laptop, dev, gaming, Odoo)
+chezmoi init --promptDefaults --promptChoice 'Hardware overlay=z16' --promptChoice 'GPU=hybrid-intel-nvidia' --promptBool 'Laptop=true' --promptBool 'Odoo work setup=true' https://github.com/Ahmedd3ly/dotfiles.git
+# Intel desktop, 111
+chezmoi init --promptDefaults --promptChoice 'GPU=intel' --promptBool 'Laptop=false' https://github.com/Ahmedd3ly/dotfiles.git
+# AMD desktop, 110
+chezmoi init --promptDefaults --promptChoice 'GPU=amd' --promptChoice 'CPU vendor=amd' --promptBool 'Laptop=false' https://github.com/Ahmedd3ly/dotfiles.git
+# NVIDIA desktop (Turing or newer), 109
+chezmoi init --promptDefaults --promptChoice 'GPU=nvidia' --promptBool 'Laptop=false' https://github.com/Ahmedd3ly/dotfiles.git
+# Intel + NVIDIA laptop, 118
+chezmoi init --promptDefaults --promptChoice 'GPU=hybrid-intel-nvidia' --promptBool 'Laptop=true' https://github.com/Ahmedd3ly/dotfiles.git
+```
+
+**The packages**, from the lists the profile selects:
+
+```sh
+~/.local/share/chezmoi/packages/lists     # which list files this profile gets
 ~/.local/share/chezmoi/packages/lists | xargs cat | awk '!/^[[:space:]]*#/ && NF {print $1}' | paru -S --needed -
 ```
 
-The same per profile, without the questions (each `init` line rehearsed with
-`--promptDefaults`; dev and gaming default to yes, Odoo to no):
+Check: `paru` finishes without errors, and the audit is empty in the left column:
+`comm -23 <(~/.local/share/chezmoi/packages/lists | xargs awk '!/^[[:space:]]*#/ && NF {print $1}' | sort -u) <(pacman -Qqe | sort)`
+prints nothing.
 
-```
-# MSI Creator Z16: 121 packages (hardware=z16 gpu=hybrid-intel-nvidia cpu=intel laptop=true dev=true gaming=true work_odoo=true)
-chezmoi init --promptDefaults --promptChoice 'Hardware overlay=z16' --promptChoice 'GPU=hybrid-intel-nvidia' --promptBool 'Laptop=true' --promptBool 'Odoo work setup=true' https://github.com/Ahmedd3ly/dotfiles.git
-cd ~/.local/share/chezmoi/packages && cat base.lst core.lst desktop.lst hw/cpu-intel.lst hw/intel.lst hw/nvidia.lst hw/hybrid-intel-nvidia.lst hw/laptop.lst dev.lst work_odoo.lst gaming.lst hw/intel.gaming.lst hw/nvidia.gaming.lst | awk '!/^[[:space:]]*#/ && NF {print $1}' | paru -S --needed -
+Start tracking `/etc` now (etckeeper is in `core.lst`), so every later change
+is recorded. This history stays local: `/etc` can hold secrets.
 
-# Intel desktop: 111 packages (hardware=generic gpu=intel cpu=intel laptop=false dev=true gaming=true work_odoo=false)
-chezmoi init --promptDefaults --promptChoice 'GPU=intel' --promptBool 'Laptop=false' https://github.com/Ahmedd3ly/dotfiles.git
-cd ~/.local/share/chezmoi/packages && cat base.lst core.lst desktop.lst hw/cpu-intel.lst hw/intel.lst dev.lst gaming.lst hw/intel.gaming.lst | awk '!/^[[:space:]]*#/ && NF {print $1}' | paru -S --needed -
-
-# AMD desktop: 110 packages (hardware=generic gpu=amd cpu=amd laptop=false dev=true gaming=true work_odoo=false)
-chezmoi init --promptDefaults --promptChoice 'GPU=amd' --promptChoice 'CPU vendor=amd' --promptBool 'Laptop=false' https://github.com/Ahmedd3ly/dotfiles.git
-cd ~/.local/share/chezmoi/packages && cat base.lst core.lst desktop.lst hw/cpu-amd.lst hw/amd.lst dev.lst gaming.lst hw/amd.gaming.lst | awk '!/^[[:space:]]*#/ && NF {print $1}' | paru -S --needed -
-
-# NVIDIA desktop (Turing+): 109 packages (hardware=generic gpu=nvidia cpu=intel laptop=false dev=true gaming=true work_odoo=false)
-chezmoi init --promptDefaults --promptChoice 'GPU=nvidia' --promptBool 'Laptop=false' https://github.com/Ahmedd3ly/dotfiles.git
-cd ~/.local/share/chezmoi/packages && cat base.lst core.lst desktop.lst hw/cpu-intel.lst hw/nvidia.lst dev.lst gaming.lst hw/nvidia.gaming.lst | awk '!/^[[:space:]]*#/ && NF {print $1}' | paru -S --needed -
-
-# Intel + NVIDIA laptop: 118 packages (hardware=generic gpu=hybrid-intel-nvidia cpu=intel laptop=true dev=true gaming=true work_odoo=false)
-chezmoi init --promptDefaults --promptChoice 'GPU=hybrid-intel-nvidia' --promptBool 'Laptop=true' https://github.com/Ahmedd3ly/dotfiles.git
-cd ~/.local/share/chezmoi/packages && cat base.lst core.lst desktop.lst hw/cpu-intel.lst hw/intel.lst hw/nvidia.lst hw/hybrid-intel-nvidia.lst hw/laptop.lst dev.lst gaming.lst hw/intel.gaming.lst hw/nvidia.gaming.lst | awk '!/^[[:space:]]*#/ && NF {print $1}' | paru -S --needed -
+```sh
+sudo etckeeper init
+sudo etckeeper commit 'baseline'
 ```
 
-Change an answer later with `chezmoi init --prompt` (a plain re-init keeps the old answers).
-Laptops: `hw/laptop.lst` ends with the follow-up `sudo systemctl enable --now tlp.service tlp-pd.service`.
+**Hybrid Intel + NVIDIA only:** stable GPU names (the card numbers swap between
+boots, and `AQ_DRM_DEVICES` points at these names):
 
-Reboot afterwards so the NVIDIA modules and rebuilt initramfs take effect.
-
-## Phase 6: Snapshots
-
-Make grub-btrfsd watch Timeshift snapshots:
-
+```sh
+~/.local/share/chezmoi/install/first-launch.sh
 ```
-sudo mkdir -p /etc/systemd/system/grub-btrfsd.service.d
-sudo tee /etc/systemd/system/grub-btrfsd.service.d/override.conf <<'EOF'
-[Service]
-ExecStart=
-ExecStart=/usr/bin/grub-btrfsd --syslog -t
-EOF
+
+Check: the script prints `OK:` for `intel-igpu` and `nvidia-dgpu` (and their
+`-render` links). Undo: `sudo rm /etc/udev/rules.d/10-gpu-names.rules && sudo udevadm control --reload`.
+
+Reboot so the GPU drivers load: `reboot`. You still land on a tty login.
+
+## Phase 6: The /etc layer and snapshots
+
+`system/apply` installs the repo's `/etc` files for this profile:
+`system/common` on every machine, plus `system/hosts/z16` on the Z16
+([system/README.md](../system/README.md),
+[ADR 0013](../docs/adr/0013-etc-layer-in-system.md)). First look, then install:
+
+```sh
+cd ~/.local/share/chezmoi
+system/apply              # dry run: a diff per file that differs
+system/apply --install    # y/N per file; sudo install; prints the follow-ups
+```
+
+The follow-ups are printed once at the end and never run for you. Run each.
+On a fresh install they are (the list depends on the profile):
+
+```sh
 sudo systemctl daemon-reload
+sudo locale-gen
+sudo sysctl --system
+sudo mkinitcpio -P
+sudo grub-mkconfig -o /boot/grub/grub.cfg
+sudo systemctl enable fstrim.timer
+# z16: sudo systemctl enable gpu-off.service; sudo systemctl mask systemd-rfkill.service systemd-rfkill.socket
 ```
 
-First snapshot, then enable the watcher:
+Laptops also enable TLP (the last line of `packages/hw/laptop.lst`):
+`sudo systemctl enable --now tlp.service tlp-pd.service`.
 
-```
+Check: `system/apply` now ends with `… identical, 0 differ` and exits 0, and
+`sudo grep -c grub-btrfs-overlayfs /etc/mkinitcpio.conf.d/10-anubis.conf` prints 1.
+Record it: `sudo etckeeper commit 'system/apply: Anubis /etc layer'`.
+Undo one file: `sudo mv /etc/<file>.anubis-bak /etc/<file>` (or `sudo rm` a new
+one); each repo file's `#: Undo:` line says what else to run.
+
+Now in place (among others): tty1 autologin, zram swap (from the next boot),
+the 2 s GRUB menu, the initramfs hooks with the snapshot overlay, and
+grub-btrfsd watching Timeshift's snapshot folder. **Don't reboot yet:** with
+autologin and no dotfiles, tty1 would open a plain shell. Phase 7 first.
+
+First snapshot, then the snapshot menu:
+
+```sh
 sudo timeshift --list-devices
 sudo timeshift --create --comments 'Anubis Rises'
 sudo systemctl enable --now grub-btrfsd
 sudo grub-mkconfig -o /boot/grub/grub.cfg
 ```
 
-Once the desktop is up, run `sudo timeshift-launcher` and set a schedule (for example daily 3, weekly 2, everything else 0). Leave "include @home" off: your home is covered by the dotfiles repo and your own backups.
+Check: `sudo timeshift --list` shows the snapshot, and `grub-mkconfig` prints
+`Found snapshot: …` and `Found 1 snapshot(s)` (grub-btrfs). Undo: `sudo timeshift --delete --snapshot '<name>'`.
 
-Upgrades: `sysup` (alias of `sysupdate`, the bar's update panel) lists what is
-pending and takes a snapshot first only when the batch has a kernel, firmware,
-NVIDIA, systemd, mesa or Hyprland-stack package. Available after Phase 7.
-Snapshots made this way are on-demand, so Timeshift never prunes them. Clean up now and then with `sudo timeshift --list` and `sudo timeshift --delete --snapshot '<name>'`.
+Set a schedule once the desktop is up: `sudo timeshift-launcher` (for example
+daily 3, weekly 2, the rest 0). Leave "include @home" off: home is covered by
+the repo and your own backups.
 
-Confirm zram:
+## Phase 7: Dotfiles and the first login
 
-```
-swapon --show
-zramctl
-```
+Review, then apply. `chezmoi diff` shows every file it will write:
 
-## Phase 7: Session and dotfiles
-
-Hybrid GPU names (Intel + NVIDIA only): a udev rule gives the GPUs stable names
-(`/dev/dri/intel-igpu`, `nvidia-dgpu`, and `-render` links for VA-API), because the
-numbers swap between boots. Run it before applying the dotfiles: the tracked
-`~/.config/uwsm/env-hyprland` points AQ_DRM_DEVICES at these names.
-
-```
-~/.local/share/chezmoi/install/first-launch.sh
-```
-
-Apply the dotfiles. Review first: `chezmoi diff` shows every file it will write.
-
-```
+```sh
 chezmoi diff | less
 chezmoi apply
 rm -f ~/.zshrc            # the Phase 5 placeholder; zsh now reads ~/.config/zsh
@@ -338,66 +380,102 @@ xdg-user-dirs-update
 sudo systemctl enable --now bluetooth
 ```
 
-`chezmoi apply` also enables the user services (waybar, mako, hypridle, hyprsunset,
-ssh-agent, crash notifications). The tracked `~/.config/zsh/.zprofile` starts Hyprland
-through uwsm on tty1: log out and back in, and Hyprland starts. Check it with
-`hyprctl reload && hyprctl configerrors` (expect no output), then put wallpapers in
-`~/Pictures/Wallpapers/<theme id>/` (`catppuccin-mocha`; they aren't in
-the repo) and pick a theme with `SUPER+Shift+T`, even Mocha: that run sets GTK light/dark
-(gsettings) and the first wallpaper. `SUPER+Shift+W` then picks wallpapers within the theme.
+`chezmoi apply` also enables the user services (waybar, mako, hypridle,
+hyprsunset, cliphist, the polkit agent, ssh-agent, crash notifications, and
+battery-notify on laptops). Check: `chezmoi diff` prints nothing.
 
-Make the games partition yours and create a Steam library folder on it. It is ext4 because Proton prefixes gain nothing from copy-on-write.
+**Wallpapers.** Each theme reads `~/Pictures/Wallpapers/<theme id>/`, and an
+empty folder means a black screen. The repo ships no images: this fetches HyDE's
+sets for the three themes from their own repository
+([ADR 0017](../docs/adr/0017-wallpapers-from-hyde-themes.md)):
 
+```sh
+mkdir -p ~/Pictures/Wallpapers && cd ~/Pictures/Wallpapers
+t=$(mktemp -d)
+fetch() {  # theme id, hyde-themes branch, folder inside the branch
+  git clone -q --depth 1 -b "$2" https://github.com/HyDE-Project/hyde-themes.git "$t/$1" &&
+    mkdir -p "$1" && cp -n "$t/$1/Configs/.config/hyde/themes/$3/"* "$1/"
+}
+fetch catppuccin-mocha Catppuccin-Mocha "Catppuccin Mocha/wallpapers"
+fetch tokyo-night      Tokyo-Night      "Tokyo Night/wallpapers"
+fetch nordic-blue      Nordic-Blue      "Nordic Blue/walls"
+rm -rf "$t"
 ```
+
+Check: `ls ~/Pictures/Wallpapers/*/ | head` lists images in each folder. If a
+fetch fails (HyDE moved things), put any image in that folder instead. Add your
+own any time: `SUPER+Shift+W` lists whatever the current theme's folder holds.
+Undo: delete the folders.
+
+**First login.** Reboot. tty1 logs in by itself, uwsm starts Hyprland, and the
+lock screen appears: type your password.
+
+```sh
+reboot
+```
+
+Then, in a terminal (`SUPER+Return`):
+
+```sh
+hyprctl configerrors          # expect no output
+systemctl --user --failed     # expect 0 units
+```
+
+Pick a theme with `SUPER+Shift+T`, even Mocha: the first run sets GTK's
+light/dark and the first wallpaper. `SUPER+Shift+W` then picks wallpapers inside it.
+
+**If the screen keeps returning to a login on tty1** (Hyprland can't start):
+Ctrl+Alt+F2, log in, and follow [RUNBOOK, Recovery](../docs/RUNBOOK.md#hyprland-wont-start-login-loop).
+
+The games partition (if you made one): make it yours and add a Steam library on it.
+
+```sh
 sudo chown ahmedkhatib:ahmedkhatib /games
 mkdir /games/SteamLibrary
 ```
 
-Then add `/games/SteamLibrary` in Steam under Settings, Storage.
+Then add `/games/SteamLibrary` in Steam under Settings → Storage.
 
-Track `/etc` changes locally (etckeeper comes from `packages/core.lst`). Never push this
-repo, since `/etc` can contain secrets.
-
-```
-sudo etckeeper init
-sudo etckeeper commit 'baseline'
-```
-
-Next: [RUNBOOK.md](../docs/RUNBOOK.md) for the GRUB theme, autologin, watchdogs and the AI agent.
-Take a Timeshift snapshot after each step.
-
-When you set up the Photoshop VM later: `sudo pacman -S qemu-desktop libvirt virt-manager`. The images directory is already no-CoW and out of snapshots.
+Next: the fresh-machine checklist in [docs/RUNBOOK.md](../docs/RUNBOOK.md#fresh-machine-in-order).
+Later, for VMs: `sudo pacman -S qemu-desktop libvirt virt-manager`; the images
+directory is already no-CoW and out of the snapshots.
 
 ## Verification checklist
 
-```
+```sh
 findmnt -t btrfs,vfat,ext4
 sudo btrfs subvolume list /
 swapon --show
 systemctl --failed
 sudo timeshift --list
+~/.local/share/chezmoi/system/apply
+chezmoi diff
 ```
 
-Expect six Btrfs mounts, one zram swap device, no failed units, and one Timeshift snapshot.
+Expect six Btrfs mounts, six subvolumes, one zram swap device, no failed
+units, at least one snapshot, `0 differ`, and an empty `chezmoi diff`.
 
 ## If boot breaks
 
-Boot the Arch ISO and run:
+First try a snapshot from the GRUB menu, or the escapes in
+[RUNBOOK, Recovery](../docs/RUNBOOK.md#recovery). Otherwise boot the Arch ISO
+(Secure Boot off) and chroot:
 
-```
+```sh
 mount -o subvol=@ /dev/nvme0n1p2 /mnt
 mount /dev/nvme0n1p1 /mnt/efi
 arch-chroot /mnt
 ```
 
-From there you can fix configs, rebuild with `mkinitcpio -P`, and re-run `grub-mkconfig -o /boot/grub/grub.cfg`.
+From there fix configs, rebuild with `mkinitcpio -P`, and re-run
+`grub-mkconfig -o /boot/grub/grub.cfg`. With Secure Boot in use, after any
+`grub-install` or kernel rebuild here run `sbctl sign-all` and `sbctl verify`
+(all ✓) before turning it back on.
 
-Secure Boot: the ISO only boots with Secure Boot off (Del -> Security -> Secure Boot -> Disabled). After any `grub-install` or kernel rebuild in the chroot, run `sbctl sign-all` and `sbctl verify` (all ✓) before turning it back on.
+**Firmware goes straight to setup, no GRUB entry.** From the same chroot repeat
+the two `grub-install` lines from Phase 4, then `efibootmgr -v`. If there is
+still no `GRUB` entry, create one:
 
-**Firmware goes straight to setup, no GRUB entry.** From the same chroot, repeat the two `grub-install` lines from Phase 4, then run `efibootmgr -v`. If there is still no `GRUB` entry, create one by hand:
-
-```
-grub-install --target=x86_64-efi --efi-directory=/efi --bootloader-id=GRUB --modules="tpm" --disable-shim-lock --recheck
-grub-install --target=x86_64-efi --efi-directory=/efi --removable --modules="tpm" --disable-shim-lock
+```sh
 efibootmgr --create --disk /dev/nvme0n1 --part 1 --loader '\EFI\GRUB\grubx64.efi' --label 'GRUB'
 ```
