@@ -195,7 +195,7 @@ cheap recovery ([docs/RUNBOOK.md](docs/RUNBOOK.md#recovery)).
 
 <div align="center">
 
-<sub>Built and maintained by <a href="https://github.com/Ahmedd3ly"><b>Ahmed Khatib</b></a> on <b>Anubis</b> 🐺 ·
+<sub>Built and maintained by <a href="https://github.com/ahmeddkhatib"><b>Ahmed Khatib</b></a> on <b>Anubis</b> 🐺 ·
 look inspired by <a href="https://github.com/HyDE-Project/HyDE">HyDE</a> ·
 colours by <a href="https://catppuccin.com">Catppuccin</a> ·
 crash-to-AI idea from <a href="https://github.com/basecamp/omarchy">Omarchy</a></sub>
