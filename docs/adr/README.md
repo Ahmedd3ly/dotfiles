@@ -63,6 +63,7 @@ Why: records <the decision in one line>.
 | [0014](0014-gpl-3-or-later.md) | GPL-3.0-or-later for the whole repo, with two exceptions | accepted, 2026-11-29 |
 | [0015](0015-three-dark-themes.md) | Three dark themes; the bar and lock screen stay Mocha | accepted, 2026-11-29 |
 | [0016](0016-spotify-discord-follow-palette.md) | Spotify and Discord take the theme's palette | accepted, 2026-12-01 |
+| [0017](0017-wallpapers-from-hyde-themes.md) | Wallpapers are fetched from HyDE's hyde-themes, not shipped | accepted, 2026-12-02 |
 | [0018](0018-f9-f11-volume.md) | F9, F10, F11 stay volume keys | accepted, 2026-11-29 |
 | [0019](0019-super-r-reload-shift-r-record.md) | SUPER+R reloads Hyprland, SUPER+Shift+R records | accepted, 2026-11-30 |
 | [0020](0020-rofi-layouts-9-2-3.md) | Three rofi layouts: 9 (launcher), 2 (windows), 3 (files) | accepted, 2026-11-29 |
