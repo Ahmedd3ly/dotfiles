@@ -48,7 +48,7 @@ Change these for your machine:
 - Secure Boot **off** in the firmware for the install (the ISO and the new GRUB
   aren't signed by your keys). It goes back on afterwards with your own keys:
   [docs/SECURE-BOOT.md](../docs/SECURE-BOOT.md).
-- The repo ([github.com/Ahmedd3ly/dotfiles](https://github.com/Ahmedd3ly/dotfiles))
+- The repo ([github.com/ahmeddkhatib/dotfiles](https://github.com/ahmeddkhatib/dotfiles))
   is fetched in Phase 3 (package lists only) and cloned in Phase 5.
 
 ## Phase 1: Live ISO (network and clock)
@@ -124,7 +124,7 @@ The pacstrap set is `packages/base.lst` plus the CPU's microcode list, read
 from the repo so it is defined in one place:
 
 ```sh
-R=https://raw.githubusercontent.com/Ahmedd3ly/dotfiles/main/packages
+R=https://raw.githubusercontent.com/ahmeddkhatib/dotfiles/main/packages
 CPU=intel   # amd on an AMD CPU
 curl -fsSL $R/base.lst $R/hw/cpu-$CPU.lst | awk '!/^[[:space:]]*#/ && NF {print $1}' > /root/pacstrap.lst
 cat /root/pacstrap.lst   # 18 names: base.lst (17) + the microcode
@@ -257,7 +257,7 @@ what it detects. Nothing in `$HOME` changes yet. What each answer adds:
 
 ```sh
 sudo pacman -S --needed chezmoi
-chezmoi init https://github.com/Ahmedd3ly/dotfiles.git
+chezmoi init https://github.com/ahmeddkhatib/dotfiles.git
 chezmoi execute-template '{{ .hardware }} {{ .gpu }} {{ .cpu }} laptop={{ .laptop }} dev={{ .dev }} gaming={{ .gaming }} odoo={{ .work_odoo }}'
 ```
 
@@ -270,15 +270,15 @@ count is the number of list lines):
 
 ```sh
 # MSI Creator Z16, 121 packages (z16, hybrid-intel-nvidia, intel, laptop, dev, gaming, Odoo)
-chezmoi init --promptDefaults --promptChoice 'Hardware overlay=z16' --promptChoice 'GPU=hybrid-intel-nvidia' --promptBool 'Laptop=true' --promptBool 'Odoo work setup=true' https://github.com/Ahmedd3ly/dotfiles.git
+chezmoi init --promptDefaults --promptChoice 'Hardware overlay=z16' --promptChoice 'GPU=hybrid-intel-nvidia' --promptBool 'Laptop=true' --promptBool 'Odoo work setup=true' https://github.com/ahmeddkhatib/dotfiles.git
 # Intel desktop, 111
-chezmoi init --promptDefaults --promptChoice 'GPU=intel' --promptBool 'Laptop=false' https://github.com/Ahmedd3ly/dotfiles.git
+chezmoi init --promptDefaults --promptChoice 'GPU=intel' --promptBool 'Laptop=false' https://github.com/ahmeddkhatib/dotfiles.git
 # AMD desktop, 110
-chezmoi init --promptDefaults --promptChoice 'GPU=amd' --promptChoice 'CPU vendor=amd' --promptBool 'Laptop=false' https://github.com/Ahmedd3ly/dotfiles.git
+chezmoi init --promptDefaults --promptChoice 'GPU=amd' --promptChoice 'CPU vendor=amd' --promptBool 'Laptop=false' https://github.com/ahmeddkhatib/dotfiles.git
 # NVIDIA desktop (Turing or newer), 109
-chezmoi init --promptDefaults --promptChoice 'GPU=nvidia' --promptBool 'Laptop=false' https://github.com/Ahmedd3ly/dotfiles.git
+chezmoi init --promptDefaults --promptChoice 'GPU=nvidia' --promptBool 'Laptop=false' https://github.com/ahmeddkhatib/dotfiles.git
 # Intel + NVIDIA laptop, 118
-chezmoi init --promptDefaults --promptChoice 'GPU=hybrid-intel-nvidia' --promptBool 'Laptop=true' https://github.com/Ahmedd3ly/dotfiles.git
+chezmoi init --promptDefaults --promptChoice 'GPU=hybrid-intel-nvidia' --promptBool 'Laptop=true' https://github.com/ahmeddkhatib/dotfiles.git
 ```
 
 **The packages**, from the lists the profile selects:
